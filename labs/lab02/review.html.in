@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<!-- [INPUT] review.py 注入的五种成像条件、自动轮廓、逐点实测值与四组深度图和成绩。
+[OUTPUT] 交互复核页，离线运行，不收集数据。
+[POS] 切换同一照片的输入条件，同步显示轮廓和测距结果。固定原始深度，切换三种校准结果。支持滑动比较和按房间分组。
+[PROTOCOL]: Update this header on change, then check CLAUDE.md -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>单目测距复核 · 计算机视觉实验二</title>
+<style>
+:root{--ink:#122f35;--muted:#526c70;--teal:#006d63;--tint:#def0eb;--rust:#ad4c27;--line:#d2dfdc;--paper:#fff;--bg:#f4f6f3;font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-weight:450;color:var(--ink);background:var(--bg);font-synthesis:none;font-variant-numeric:tabular-nums}*{box-sizing:border-box}body{margin:0}header{background:#12393b;color:white}header>div,main{width:min(1160px,94%);margin:auto}header>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px}header b{font-size:17px;letter-spacing:.05em}header span{font:600 12px system-ui;color:#9fded1;letter-spacing:.14em;margin-right:12px}a{color:var(--teal);text-underline-offset:3px}header a{font-size:14px;color:#d9efea;text-decoration:none}main{padding:28px 0 16px}.kicker{font-weight:650;color:var(--teal);letter-spacing:.08em;font-size:13px}h1{font-size:clamp(26px,3.1vw,38px);line-height:1.28;margin:6px 0 10px;letter-spacing:-.035em}h2{font-size:20px;margin:0 0 14px}p{margin:0 0 12px;line-height:1.8;font-size:15px;color:var(--muted)}button,select,input{font:inherit}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;color:var(--muted);background:transparent;border:1px solid transparent;border-radius:7px;min-height:38px;padding:6px 14px;font-size:14px;font-weight:600}button:hover:not(.pin){background:var(--tint);color:var(--teal)}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e89b30;outline-offset:3px}button[aria-pressed=true]:not(.pin){color:white;background:var(--teal)}nav{display:flex;gap:6px;margin-bottom:24px;border-bottom:1px solid var(--line)}nav button{border-radius:0;font-size:16px;min-height:44px;padding:8px 18px 13px;border:0;border-bottom:3px solid transparent}nav button[aria-pressed=true]:not(.pin){color:var(--teal);background:none;border-bottom-color:var(--teal)}[hidden]{display:none!important}.wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start;margin-top:20px}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}.pad{padding:21px}.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.box{display:flex;gap:5px;flex-wrap:wrap}.toggle{padding:10px 12px}.hint{font-size:13px;line-height:1.65;color:var(--muted)}.photo,.slide{position:relative;margin:0;line-height:0;overflow:hidden;background:#d5dfde}.photo>img{width:100%;aspect-ratio:4/3;display:block}.pin{width:34px;min-height:34px;padding:0;font-size:14px;border:2px solid white;box-shadow:0 2px 10px #001b2f80;border-radius:100%;position:absolute;transform:translate(-50%,-50%);color:#fff;background:#174442;z-index:1;transition:box-shadow .15s}.pin[aria-pressed=true],.pin:hover{background:#ffc363;color:#182f30;border-color:#ffe7bc;box-shadow:0 0 0 5px #ffe7b970,0 1px 8px #152b32aa;z-index:2}.measure{padding:16px 18px;line-height:1.7;font-size:15px}.measure b{font-size:18px}.strong{color:var(--teal);font-weight:700}.warn{color:var(--rust);font-weight:650}.num{font-size:37px;color:var(--teal);font-weight:660;letter-spacing:-.04em}.num small{font-size:15px;letter-spacing:0;font-weight:500}.stat{margin:12px 0 8px}.stat .hint{display:block}.stat .num{display:block;line-height:1.3}.status{font-size:13px;padding:5px 9px;border-radius:5px;background:var(--tint);color:#07564e;font-weight:600}.selector{display:block;color:var(--muted);font-size:14px;font-weight:600}.selector select{display:block;width:100%;max-width:100%;border:1px solid #aac0bc;border-radius:8px;color:var(--ink);margin:7px 0 0;padding:10px 11px;background:white;font-size:16px;font-weight:500}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}td,th{text-align:right;padding:8px 6px;border-bottom:1px solid #e3e9e8}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}th{font-weight:550;color:var(--muted);font-size:13px}tbody tr.active{background:#e3f3ee;color:#095b54;font-weight:700}tbody tr[data-index]{cursor:pointer}table button{padding:0 6px;min-height:25px;color:inherit;font-size:14px}.note{margin-top:16px;padding:18px 20px;background:#e7eeeb;border-radius:12px;line-height:1.75;font-size:14px}#anchors{margin:8px 0;align-items:center}.fine{margin:14px 0 0}.frames{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0}.frames button{padding:4px 12px 4px 4px;background:white;border-color:var(--line)}.frames img{width:62px;height:44px;object-fit:cover;border-radius:4px;margin-right:10px}.slide img{width:100%;display:block}.slide img.top{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}.tag{position:absolute;top:12px;background:#0c2731d9;color:white;padding:8px 11px;font-size:13px;line-height:1;border-radius:6px}.tag.l{left:12px}.tag.r{right:12px}.rule{position:absolute;left:50%;height:100%;top:0;width:3px;background:white;transform:translate(-50%);pointer-events:none}.rule:before{position:absolute;content:'↔';font-size:20px;font-weight:600;left:50%;top:50%;transform:translate(-50%,-50%);background:white;border-radius:50%;width:36px;height:36px;line-height:36px;text-align:center}.slide input{appearance:none;position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}.slide:focus-within{outline:4px solid #e89b30;outline-offset:-5px}.legend{height:9px;flex:auto;border-radius:5px;background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5dc863,#fde725)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair img{width:100%;border-radius:5px;margin-top:5px}.pair div{min-width:0}.meterrow{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 76px;gap:10px;align-items:center;margin:14px 0;font-size:14px}.meterrow div{height:12px;background:#edf2f0;border-radius:3px;overflow:hidden}.meterrow i{display:block;height:100%;background:var(--teal)}.meterrow b{text-align:right}.meterrow:first-child i{background:#a64e2d}.risk{color:var(--rust)}.sep{border:0;border-top:1px solid var(--line);margin:14px 0}.measures{display:grid;grid-template-columns:1fr 1fr;gap:8px}.measures .num{font-size:30px}.wide{margin-top:16px}.wide h2{font-size:18px}.guide{font-size:14px;line-height:1.7;color:var(--muted);margin:9px 0}footer{color:var(--muted);font-size:13px;padding:24px 0;line-height:1.85;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.wrap>*{min-width:0}
+@media(max-width:850px){.wrap{grid-template-columns:1fr}.card.pad{padding:17px}nav button{font-size:15px;padding:6px 10px 11px}header>div,main{width:92%}main{padding-top:14px}nav{margin-bottom:17px}header b{font-size:15px}.frames button{padding:4px 8px}.frames img{width:41px;height:34px;margin-right:5px}.frames{gap:6px}header span{font-size:11px;margin-right:6px}h1{margin:5px 0 8px}.measures .num{font-size:26px}.pin{min-height:29px;width:29px;font-size:12px}td,th{padding:7px 4px}.meterrow{grid-template-columns:108px minmax(15px,1fr) 64px;gap:6px;font-size:13px}.selector select{font-size:15px}.toggle{padding:9px 8px}.toggle button{font-size:14px;padding:5px 10px}.hint{font-size:12px}.photo + .measure{font-size:14px}.num{font-size:32px}p{font-size:14px}}
+@media(max-width:490px){header a{font-size:13px}.toggle .hint{display:none}.stat{margin-top:9px}.frames button{font-size:13px;padding:4px 6px}.frames img{width:36px;height:29px;margin-right:4px}nav{gap:1px}nav button{flex:auto;padding:3px 4px 8px;font-size:14px}.pad{padding:13px}.note{padding:13px}footer{display:block}.measure{padding:12px}.card{border-radius:10px}header span{display:none}header>div{min-height:53px}.card td,.card th{font-size:12px}.card table button{font-size:12px}.card .kicker{font-size:12px}.wrap{gap:12px;margin-top:14px}.box button{padding:4px 8px}.stat .hint{display:block}.row{gap:6px}.status{font-size:12px}}
+#paperOutlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#paperOutlines polygon{stroke:#5ff4cb;stroke-width:3.4;fill:#0c796512;filter:drop-shadow(0 0 2px #09352dbb)}#paperOutlines polygon.chosen{fill:#f6ae2d24;stroke:#ffbf44;stroke-width:5}.photo .pin{z-index:2}
+#variantLabel{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:600}
+#variant{color:var(--ink);background:white;border:1px solid #aac0bc;border-radius:7px;min-height:36px;padding:5px 7px;font-weight:500}
+@media(max-width:450px){#variantLabel{margin-left:auto;font-size:13px}#variantLabel span{display:none}#variant{padding:4px 3px;max-width:42vw}}
+#depthChoice{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:600}
+#depthMethod{color:var(--ink);background:white;border:1px solid #aac0bc;border-radius:7px;min-height:36px;padding:5px 7px;font-weight:500}
+@media(max-width:450px){#frameName{font-size:14px}#depthChoice{margin-left:auto;font-size:13px}#depthChoice span{display:none}#depthMethod{padding:4px 3px}}
+h1{text-wrap:balance}
+</style>
+</head>
+<body>
+<header><div><b><span>CV &nbsp;/&nbsp; 02</span>单目深度估计</b><a href="https://github.com/Hyatzy/szu-computer-vision/tree/main/labs/lab02" target="_blank" rel="noopener">工程与数据 ↗</a></div></header>
+<main>
+<nav aria-label="切换实验"><button data-page="phone" aria-pressed="true">手机测距</button><button data-page="depth" aria-pressed="false">整图深度</button><button data-page="nyu" aria-pressed="false">多房间检验</button></nav>
+<section id="phone">
+<div class="kicker">自摄照片 &nbsp; / &nbsp; A4 纸面与卷尺</div>
+<h1>一张照片，距离能估多准？</h1>
+<p>点击纸箱上的测点，或切换测距方法。A 组在办公室地面拍摄，B 组在会议桌上拍摄。</p>
+<div class="wrap">
+<div class="card">
+<div class="row toggle"><div class="box" id="scene"><button data-i="0" aria-pressed="true">A · 地面</button><button data-i="1" aria-pressed="false">B · 桌面</button></div><span id="pointHint" class="hint" hidden>点击圆点核对距离</span>
+<label id="variantLabel"><span>输入条件</span><select id="variant" aria-label="输入条件" autocomplete="off">
+<option value="original" selected>原图</option><option value="dim">亮度 × 0.8</option><option value="bright">亮度 × 1.2</option>
+<option value="jpeg">JPEG 质量 70</option><option value="blur">高斯模糊 σ=2</option>
+</select></label></div>
+<div id="photo" class="photo"><img id="phoneImage" alt="手机拍摄的三个纸箱"><svg id="paperOutlines" viewBox="0 0 1280 960" aria-hidden="true"></svg></div>
+<div id="point" class="measure" aria-live="polite"></div>
+</div>
+<div class="card pad">
+<label class="selector">测距方法<select id="method">
+<optgroup label="自动查找纸张"><option value="autofront">自动定位 A4 · 按纸高测距</option><option value="autopose">自动定位 A4 · 按四角估计姿态</option><option value="plane">同平面 · 另外两张纸作参照</option></optgroup>
+<optgroup label="先给出纸面粗角点"><option value="colorfront">A4 正面近似 · 联合标定与纸色</option><option value="colorpose">A4 姿态法 · 联合标定与纸色</option><option value="front">A4 正面近似 · 联合标定</option><option value="pnp">A4 姿态法 · 联合标定</option><option value="anchor">同图已知一个距离 · 纸高比</option></optgroup>
+<optgroup label="网络预测"><option value="fiveband">五档中位数 · 跨图自动纸高校准</option><option value="autobase">640 单次 · 跨图自动纸高校准</option><option value="cross5">640 · 跨图纸高校准，5 次均值</option><option value="single">640 · 跨图纸高校准，单次</option><option value="median25">640 · 跨图纸高校准，25 次中位数</option><option value="colortransfer">640 · 跨图姿态校准与纸色</option><option value="transfer">640 · 另一张照片的 A4 校准</option><option value="direct640">640 · 原图直接缩放</option><option value="direct768">768 · 原图直接缩放</option><option value="768">768 · 课程预处理</option><option value="384">384 · 课程预处理</option></optgroup>
+</select></label>
+<div id="anchors" class="row" hidden><span class="hint">两组统一使用</span><div class="box"><button data-ref="0" aria-pressed="true">1 号参照</button><button data-ref="1" aria-pressed="false">2 号</button><button data-ref="2" aria-pressed="false">3 号</button></div></div>
+<div class="row stat"><div><span class="hint" id="nPts"></span><strong class="num" id="avg"></strong></div><span class="status" id="prior"></span></div>
+<table><thead><tr><th>测点</th><th>卷尺 (m)</th><th>预测 (m)</th><th>绝对误差 (cm)</th></tr></thead><tbody id="phoneTable"></tbody></table>
+<p class="hint fine" id="why"></p></div></div>
+<div class="note"><b>读数条件</b>　两组使用完整的 210 × 297 mm A4 纸。联合标定使用体育场远景和玻璃直边。已知纸面尺寸、已知同图距离、跨图校准三种条件分别计分。输入条件改变的是同两张照片的亮度、压缩或清晰度。六个位置都参与过方法比较，结果只描述这两张照片。</div>
+</section>
+<section id="depth" hidden>
+<div class="kicker">Depth8 &nbsp; / &nbsp; 四张训练图与四张验证图</div>
+<h1>深度图上哪些区域更准？</h1>
+<p>选择验证图和右侧校准方法，拖动分界线或用左右方向键比较。每张图的预测与参考深度共用同一色标。</p>
+<div id="frames" class="frames" aria-label="选择验证图"></div>
+<div class="wrap">
+<div class="card"><div class="row toggle"><b id="frameName"></b>
+<label id="depthChoice"><span>右侧结果</span><select id="depthMethod" aria-label="右侧校准方法">
+<option value="2" selected>单次学习校准</option><option value="3">五次学习校准</option><option value="1">640 翻转校准</option>
+</select></label></div>
+<div class="slide"><img id="new" alt="单次学习校准深度"><img id="old" class="top" alt="768 原始深度"><span class="tag l">768 原始</span><span class="tag r" id="depthTag"></span><div class="rule" id="rule"></div><input id="wipe" type="range" min="0" max="100" value="50" aria-label="移动深度图比较分界线"></div>
+<div class="row measure hint"><span>近　0.5 m</span><div class="legend"></div><span id="far"></span></div></div>
+<div class="card pad"><div class="pair hint"><div>输入照片<img id="rgb" alt="输入照片"></div><div>Kinect 参考深度<img id="ref" alt="实测参考深度"></div></div>
+<div class="row stat"><div><span class="hint" id="denseCount"></span><strong class="num" id="change"></strong></div><span id="direction" class="status"></span></div>
+<div id="denseBars" aria-live="polite"></div><p class="hint" id="denseText"></p></div>
+</div>
+<div class="note"><b>四图等权 MAE</b>　<span id="depthSummary"></span>。<span id="depthDetail"></span><br>两种学习校准都先排除与 Depth8 重复的房间，再用剩下的 792 张 NYU 训练图拟合。三种方案分别用同一批四张 Depth8 训练图确定一个倍率。四张验证图已用于比较方案，均值不能代表新房间的精度。</div>
+</section>
+<section id="nyu" hidden>
+<div class="kicker">NYU Depth V2 &nbsp; / &nbsp; 官方训练与测试划分</div>
+<h1>换个房间，校准还有效吗？</h1>
+<p>在官方训练房间内选择训练轮次。对测试图不做单图缩放拟合，按图等权汇总，再以房间为单位估计差值区间。</p>
+<p class="hint"><b>默认排除重复房间。</b> Depth8 训练图 0448 和 0962 也出现在 NYU 测试集中。比较使用 Depth8 倍率的方案时，请先看排除同房间后的结果。</p>
+<div class="wrap">
+<div class="card pad"><div class="row"><h2>全图平均绝对误差</h2><span class="status" id="sceneCount"></span></div>
+<div class="box" id="reference"><button data-source="filled" aria-pressed="true">补全深度</button><button data-source="raw" aria-pressed="false">传感器有效点</button></div>
+<div class="box" id="subset"><button data-set="all" aria-pressed="false">全部测试图</button><button data-set="disjoint" aria-pressed="true">排除 Depth8 同房间</button></div>
+<hr class="sep"><div id="nyuBars"></div>
+<p class="hint fine">原始 768 只运行一次网络。两种翻转方案均使用 Depth8 的四张训练图定尺度。两种学习校准只使用 NYU 训练图，推理时分别运行一次和五次主网络。</p></div>
+<div class="card pad">
+<label class="selector">与原始 768 逐图配对<select id="nyuMethod"><option value="single">单次推理校准</option><option value="fusion">五次推理校准</option><option value="square640_flip_d8">640 翻转 · Depth8 倍率</option><option value="rect768_flip_d8">576 × 768 翻转 · Depth8 倍率</option></select></label>
+<div class="measures" id="nyuCards" aria-live="polite"></div><hr class="sep">
+<p id="nyuText"></p><p class="hint">以同一房间为整体，有放回重抽 3,000 次。差值按所选方法减去原始 768，负值代表平均误差更低。</p>
+</div></div>
+<div class="note"><b>评估范围</b>　640 × 480 全帧，以有限正深度为共同掩膜。未核实预训练权重见过哪些图，因此这里检验的是新增校准器的迁移。结果不能直接换算成手机外拍或任意室外场景的精度。</div>
+</section>
+<footer><div>MAE 为平均绝对误差。显示时取整，统计时使用未取整的读数。</div><a href="https://github.com/Hyatzy/szu-computer-vision/blob/main/reports/02-depth.pdf" target="_blank" rel="noopener">查看完整报告 ↗</a></footer>
+</main>
+<script>
+const D=@@DATA@@;
+const el=id=>document.getElementById(id),all=sel=>Array.from(document.querySelectorAll(sel));
+const mean=xs=>xs.reduce((a,b)=>a+b,0)/xs.length, cm=m=>(100*m).toFixed(2),pct=x=>(100*x).toFixed(1)+'%';
+function select(sel,button){all(sel).forEach(b=>b.setAttribute('aria-pressed',String(b===button)))}
+all('nav button').forEach(b=>b.onclick=()=>{
+  select('nav button',b);
+  all('main section').forEach(s=>s.hidden=s.id!==b.dataset.page);
+});
+function stat(label,n,unit,theme=''){return '<div class="stat"><span class="hint">'+label+'</span><strong class="num '+theme+'">'+n+' <small>'+unit+'</small></strong></div>'}
+function bars(labels,values){
+  const limit=Math.max(...values);
+  return labels.map((s,i)=>'<div class="meterrow"><span>'+s+'</span><div><i style="width:'+(100*values[i]/limit)+'%"></i></div><b>'+cm(values[i])+' cm</b></div>').join('')
+}
+const titles={
+ plane:['同图两个参照','三张纸的下沿近似在同一平面。用另外两张的纸高距离拟合平面，按所选纸面的下沿位置测距。背景竖线用于修正相机倾斜。'],
+ fiveband:['跨图校准','轻微预滤波后，取 576 到 704 五档读数的中位数。'],
+ autobase:['跨图校准','将待测图直接缩至 640 × 640，只运行一次网络。'],
+ autofront:['自动找纸','彩色轮廓由程序自动检测，橙色表示选中的纸。用已知纸高和相机内参计算距离。预测时没有输入手工角点、测点或卷尺读数。'],
+ autopose:['自动找纸','按照片中笔迹周围的颜色变化找边，用四角恢复纸面姿态。橙色轮廓表示选中的纸，距离沿相机光轴计算。'],
+ cross5:['跨图校准','只在源图上用三张 A4 纸的校正高度确定仿射关系。对原图和上下左右各偏移一像素的输入取均值。25 种中心位置平均误差为 12.81 厘米，最大 19.84 厘米。'],
+ single:['跨图校准','源图按已知纸高估算距离，仿射校准 640 预测。每个场景只运行一次主网络，25 种中心位置平均误差为 14.39 厘米。'],
+ median25:['跨图校准','以另一张图的 A4 纸高为标尺。把 5 × 5 种平移的读数取中位数。25 种中心位置平均误差为 12.28 厘米，最大 18.15 厘米。'],
+ colorfront:['已知尺寸','按纸面内侧颜色定位纸边，用焦距 × 0.297 米 ÷ 校正纸高估算距离。将各角点随机扰动 ±4 像素，1,000 次测量的六点平均误差第 95 百分位为 1.82 厘米。'],
+ colorpose:['已知尺寸','从色彩梯度和纸面颜色定位四角，利用已知 A4 尺寸恢复三维姿态。用纸面中心沿光轴的距离与卷尺对比。'],
+ colortransfer:['跨图校准','在另一张照片上，用纸色约束下的三张 A4 姿态估计值校准 640 输入网络。该方法无需目标纸面高度。原图和一像素平移共九组，平均误差 11.93 厘米。'],
+ front:['已知尺寸','使用联合标定焦距 952.43 像素。估计距离为焦距 × 0.297 米 ÷ 校正后的纸高。纸面明显倾斜时，正面近似不再可靠。'],
+ pnp:['已知尺寸','根据四条纸边和已知尺寸求纸面姿态，取纸面中心沿光轴的距离。计算六个预测值时不读取卷尺表。'],
+ transfer:['跨图校准','用另一张照片的三张纸面姿态估计值校准原始 640 预测，待测图只读网络输出。对目标照片作一像素平移，含未平移原图的九组平均误差为 12.01 厘米。'],
+ anchor:['同图已知距离','按远景标定修正纸高，用参照物距离乘以纸高之比。每张图的参照物都不计分，换参照可检验稳定性。'],
+ direct640:['无尺度参照','原图直接缩放至 640 × 640，不用纸张尺寸或卷尺定标。这是跨图校准所用的网络原始读数。'],
+ direct768:['无尺度参照','原图一步缩放至 768 × 768，预测回到标注尺寸后使用 5 × 5 窗口中位数。'],
+ '768':['无尺度参照','按课程示例将长边缩至 1280 像素，再输入 768 网络。模型输出米制深度，保留全部六个测点。'],
+ '384':['无尺度参照','按课程示例将长边缩至 1280 像素，再输入 384 网络。相同预处理下可直接与 768 的结果比较。']
+};
+let scene=0,point=0,anchor=0;
+const label=i=>(i<3?'A':'B')+(1+i%3);
+const P=D.phone;
+const variantMethods=new Set(Object.keys(P.variants.dim.predictions));
+function phoneHint(mode,original){
+  let text=titles[mode][1];
+  if(P.shifts[mode]){
+    text+='只用另一幅原片上自动测得的三张纸的距离定标。输入条件只改变待测图。';
+    if(original){
+      const [avg,worst]=P.shifts[mode];
+      text+='另将原图平移到 25 个位置，平均误差为 '+cm(avg)+' 厘米，最差位置为 '+cm(worst)+' 厘米。'
+    }
+  }
+  return text
+}
+const pins=P.coords.map(([x,y],i)=>{
+  const b=document.createElement('button');b.textContent=label(i);b.className='pin';
+  b.style.left=x/1280*100+'%';b.style.top=y/960*100+'%';b.setAttribute('aria-label','选择测点 '+label(i));
+  b.onclick=()=>pick(i);el('photo').append(b);return b
+});
+function pick(i){
+  point=i;scene=Math.floor(i/3);drawPhone()
+}
+function drawPhone(){
+  const mode=el('method').value,t=P.truth,h=P.heights[0],use=mode==='anchor';
+  const selector=el('variant'),supported=variantMethods.has(mode);
+  if(!supported)selector.value='original';
+  el('variantLabel').hidden=!supported;
+  el('pointHint').hidden=supported;
+  const original=selector.value==='original',current=original?P:P.variants[selector.value];
+  const condition=selector.selectedOptions[0].textContent;
+  const pr=use?h.map((v,i)=>{let j=3*Math.floor(i/3)+anchor;return i===j?null:t[j]*h[j]/v}):current.predictions[mode];
+  const e=pr.map((v,i)=>v===null?null:Math.abs(v-t[i])),scored=e.filter(x=>x!==null);
+  el('phoneImage').src=current.images[scene];
+  el('phoneImage').alt=(scene?'会议桌上的三个纸箱':'办公室地面上的三个纸箱')+'（'+condition+'）';
+  select('#scene button',all('#scene button')[scene]);select('#anchors button',all('#anchors button')[anchor]);
+  pins.forEach((b,i)=>{b.hidden=Math.floor(i/3)!==scene;b.setAttribute('aria-pressed',String(point===i))});
+  const overlay=el('paperOutlines');
+  overlay.replaceChildren();
+  if(['autofront','autopose','plane'].includes(mode)){
+    current.contours.forEach((q,i)=>{
+      if(Math.floor(i/3)!==scene)return;
+      const polygon=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      polygon.setAttribute('points',q.map(c=>c.join(',')).join(' '));
+      if(i===point)polygon.setAttribute('class','chosen');
+      overlay.append(polygon)
+    })
+  }
+  el('anchors').hidden=!use;
+  el('prior').textContent=titles[mode][0];el('why').textContent=phoneHint(mode,original);
+  el('avg').innerHTML=cm(mean(scored))+' <small>厘米</small>';
+  el('nPts').textContent=(original?'':condition+' · ')+'两组共 '+scored.length+' 点的平均绝对误差';
+  el('point').innerHTML='<b>'+label(point)+'</b>　卷尺 '+t[point].toFixed(2)+' m　'+
+      (pr[point]===null?'<span class="strong">已知距离，不计入误差</span>':'预测 '+pr[point].toFixed(3)+' m<br><span class="hint">所选测点</span>　<span class="strong">'+(pr[point]>=t[point]?'偏远 ':'偏近 ')+cm(e[point])+' cm</span>');
+  const tb=el('phoneTable');
+  if(!tb.children.length){
+    t.forEach((v,i)=>{
+      const row=tb.insertRow();row.dataset.index=i;
+      row.innerHTML='<td><button type="button">'+label(i)+'</button></td><td>'+v.toFixed(2)+'</td><td></td><td></td>';
+      row.onclick=()=>pick(i)
+    })
+  }
+  Array.from(tb.children).forEach((r,i)=>{
+    r.className=i===point?'active':'';
+    r.cells[2].textContent=pr[i]===null?'参照':pr[i].toFixed(3);
+    r.cells[3].textContent=e[i]===null?'不计分':cm(e[i])
+  })
+}
+el('method').onchange=drawPhone;
+el('variant').onchange=drawPhone;
+all('#scene button').forEach((b,i)=>b.onclick=()=>pick(i*3+point%3));
+all('#anchors button').forEach((b,i)=>b.onclick=()=>{anchor=i;drawPhone()});
+drawPhone();
+function wipe(){
+  let x=el('wipe').value;
+  el('old').style.clipPath='inset(0 '+(100-x)+'% 0 0)';el('rule').style.left=x+'%';
+}
+el('wipe').oninput=wipe;
+let currentFrame=3;
+function loadFrame(i){
+  currentFrame=i;
+  const choice=el('depthMethod'),j=Number(choice.value),name=choice.selectedOptions[0].textContent;
+  const frame=D.depth[i],a=frame.mae,delta=a[0]-a[j];
+  select('#frames button',all('#frames button')[i]);
+  el('old').src=frame.maps[0];el('new').src=frame.maps[j];el('ref').src=frame.ref;el('rgb').src=frame.photo;
+  el('depthTag').textContent=name;el('new').alt=name+'深度';
+  el('frameName').textContent='V'+(i+1)+(i===3?' · 课程示例图 2':'');
+  el('far').textContent=frame.upper+'.0 m　远';
+  el('denseCount').textContent=frame.n.toLocaleString('zh-CN')+' 个有效像素的 MAE 变化';
+  el('change').innerHTML=cm(Math.abs(delta))+' <small>厘米</small>';
+  el('change').classList.toggle('risk',delta<0);
+  el('direction').textContent=delta>0?'误差降低':'误差升高';el('direction').classList.toggle('risk',delta<0);
+  el('denseBars').innerHTML=bars(['768 原始',name],[a[0],a[j]]);
+  el('denseText').textContent='预测值和参考值的较大者除以较小者，小于 1.25 的像素占比由 '+pct(frame.d1[0])+' 变为 '+pct(frame.d1[j])+'。色标只限制显示范围。';
+  const methods=['','将原图与水平翻转图的预测对齐后取平均','用一次 768 推理的特征校准深度','融合五次推理的结果并校准深度'];
+  const worse=D.depth.flatMap((q,n)=>q.mae[j]>q.mae[0]?['V'+(n+1)]:[]);
+  el('depthSummary').textContent='从 '+cm(mean(D.depth.map(q=>q.mae[0])))+' 厘米降到 '+cm(mean(D.depth.map(q=>q.mae[j])))+' 厘米';
+  el('depthDetail').textContent=name+'先'+methods[j]+'，再统一乘以 '+frame.k[j].toFixed(4)+'。'+
+    (worse.length?worse.join('、')+' 的误差上升，其余图像的误差下降。':'四张图的误差都下降。')
+}
+D.depth.forEach((frame,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<img alt="" src="'+frame.photo+'">V'+(i+1);
+  b.onclick=()=>loadFrame(i);el('frames').append(b)
+});
+el('depthMethod').onchange=()=>loadFrame(currentFrame);
+loadFrame(currentFrame);wipe();
+let src='filled',subset='disjoint';
+function drawNYU(){
+  const group=D.nyu.filter(q=>q.source===src && q.subset===subset),m=group.find(q=>q.method===el('nyuMethod').value);
+  el('sceneCount').textContent=m.images+' 张 · '+m.rooms+' 个房间';
+  el('nyuBars').innerHTML=bars(['768 原始','640 翻转校准','矩形翻转校准','单次推理校准','五次推理校准'],group.map(r=>r.mae));
+  el('nyuCards').innerHTML=stat('平均绝对误差',cm(m.mae),'cm')+stat('平均绝对相对误差',pct(m.absrel),'')+stat('误差下降的图像',m.improved,'/ '+m.images)+stat('均值改善的房间',m.room_gain,'/ '+m.rooms);
+  el('nyuText').innerHTML='平均误差差值为 <b>'+cm(m.diff)+' 厘米</b>，按房间重抽的 95% 区间为 ['+cm(m.lo)+', '+cm(m.hi)+'] 厘米。阈值准确率 δ₁ 为 '+pct(m.delta1)+'。'
+}
+all('#reference button').forEach(b=>b.onclick=()=>{src=b.dataset.source;select('#reference button',b);drawNYU()});
+all('#subset button').forEach(b=>b.onclick=()=>{subset=b.dataset.set;select('#subset button',b);drawNYU()});
+el('nyuMethod').onchange=drawNYU;
+if(D.nyu.length)drawNYU();else document.querySelector('[data-page=nyu]').hidden=true;
+</script>
+</body>
+</html>

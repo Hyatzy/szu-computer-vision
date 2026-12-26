@@ -1,17 +1,19 @@
 # 计算机视觉与人工智能基础
 
-深圳大学 · 2026 秋季学期　｜　[课程报告与演示](reports/)　·　[四项实验源码](labs/)　·　[实验工程下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/labs-v3.0)　·　[期末项目](project/)　·　[期末构建下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/v1.0.0)
+深圳大学 · 2026 秋季学期　｜　[课程报告与演示](reports/)　·　[四项实验源码](labs/)　·　[实验一、三、四下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/labs-v3.0)　·　[期末项目](project/)　·　[期末构建下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/v1.0.0)
 
 ## 四次实验
 
-点实验名称可直接看结果图、运行步骤和源代码。需要在本地复现时，下载对应 ZIP，模型权重和实验输入均在包内。
+点实验名称可直接看结果图、运行步骤和源代码。需要在本地复现时，下载对应 ZIP，包内附模型权重和课程输入。
 
 | 实验 | 实测发现 | 报告与工程 |
 | --- | --- | --- |
 | [01　进阶图像拼接](labs/lab01/) | 自摄体育场的护栏恢复竖直，152 个跑道色带位置的平均错位从 0.434 降到 0.105 像素。 | [PDF](reports/01-panorama.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab01.zip) |
-| [02　YOLO26 单目深度估计](labs/lab02/) | Depth8 四图平均绝对误差从 0.443 降到 0.394 米。另测近似等高的纸面标记，六点平均误差为 3.47 厘米。 | [PDF](reports/02-depth.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab02.zip) |
+| [02　YOLO26 单目深度估计](labs/lab02/) | 两张手机照片共六个测点。已知 A4 尺寸时自动测距误差为 1.82 厘米，跨图校准网络后为 6.87 厘米。单次学习校准将 NYU 654 张测试图的平均绝对误差从 66.80 降至 43.73 厘米。用四张训练图统一定标后，Depth8 四张验证图平均误差为 16.80 厘米。 | [PDF](reports/02-depth.pdf) · [交互复核](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab02-v4.0/lab02-review.html) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab02-v4.0/lab02.zip) |
 | [03　三维高斯泼溅](labs/lab03/) | 增加 24 张源照片后，六个机位的平均 PSNR 从 13.88 升至 29.90 dB，补色后为 30.97 dB。 | [PDF](reports/03-3dgs.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab03.zip) |
 | [04　MobileSAM 车辆跟踪](labs/lab04/) | 同一车辆九种合成遮挡下，八帧近似轮廓的平均 IoU 为 0.869。原片的模型调用从 18 次降为 11 次。 | [PDF](reports/04-mobilesam.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab04.zip) |
+
+[实验二 v4.0](https://github.com/Hyatzy/szu-computer-vision/releases/tag/lab02-v4.0) 的[交互复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab02-v4.0/lab02-review.html)下载后可直接用浏览器打开。完整工程含校准参数和测试结果。重跑 NYU Depth V2 时需另备 2.97 GB 原始数据。
 
 ### 实验三的同一检验视角
 

@@ -1,0 +1,35 @@
+{
+  "modes": [
+    "single",
+    "fusion"
+  ],
+  "epochs": {
+    "single": 21,
+    "fusion": 18
+  },
+  "seeds": [
+    61226,
+    61227
+  ],
+  "fit": 616,
+  "dev": 176,
+  "training": 792,
+  "rooms": 248,
+  "excluded": [
+    "bedroom_0044",
+    "bedroom_0137",
+    "playroom_0008",
+    "printer_room_0001"
+  ],
+  "resolution": [
+    48,
+    64
+  ],
+  "methods": [
+    "square768",
+    "square640",
+    "square640_flip",
+    "rect768",
+    "rect768_flip"
+  ]
+}
