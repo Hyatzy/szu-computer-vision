@@ -1,0 +1,5 @@
+# OpenCV 运行时依赖
+libgl1
+libglib2.0-0
+# Linux 版 OpenCV 常缺 H.264 编码器；装 ffmpeg 后 Gradio 会把视频页输出转成浏览器能播放的格式
+ffmpeg

@@ -1,0 +1,4 @@
+server_name: 0.0.0.0
+server_port: 7860
+video_max_frames: 60
+video_max_side: 480

@@ -1,0 +1,13 @@
+# torch / torchvision 按平台单独装（见 README「环境」）：
+#   Windows + RTX 4060：pip install torch==2.15.0 torchvision --index-url https://download.pytorch.org/whl/cu132
+#   Mac（MPS）：        pip install torch==2.15.0 torchvision==0.29.2
+numpy==2.5.5
+opencv-python==5.1.0.95
+scikit-image==0.26.0
+lpips==0.1.4
+ultralytics==8.4.233
+gradio==6.33.0
+pandas==3.1.2
+matplotlib==3.11.2
+pyyaml==6.0.4
+gdown==6.5.2

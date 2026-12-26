@@ -1,0 +1,26 @@
+# 课程阶段全部超参数。测试集不参与调参。
+# gamma 由 experiments/tune_dev.py 在 LOL-v1 训练集抽出的 20 张开发样本上选出后回填。
+# LAM 阈值沿用开题给的起点 τl=0.15、τh=0.65；开发集只做敏感性分析（见 outputs/tune_dev），原因写在 README。
+official_tag: win_v1   # 正式结果版本：Windows RTX 4060（2026-12-14 定）。win_v1 = win_v0 共有指标逐位相同 + ExDark 消融两路 + 检测计时预热。界面实验分析页默认显示它
+gamma: 0.25   # outputs/tune_dev/win_v0/best.json 复现了 mac_v0 的选择，开发集 PSNR 17.11
+clahe:
+  clip_limit: 2.0
+  tile: 8
+lam:
+  tau_l: 0.15
+  tau_h: 0.65
+  sigma: 15.0
+checkpoints:
+  lol: Multinex_LOL-v1        # 有参考评测（LOL-v1）
+  real: Multinex_dagger_NoRef # 无参考真实场景（ExDark、界面默认）
+  lol_v2_real: Multinex_LOL-v2-real  # 有参考评测（LOL-v2-real，开题“有余力再做”）
+seeds:            # 全部随机种子。名单已固定在 configs/，种子只用于复核与重建
+  lol_dev: 0      # configs/lol_dev.txt：experiments/tune_dev.make_dev 从 LOL-v1 训练集抽 20 张
+  exdark: 0       # configs/exdark_subset.txt、exdark_mixed.txt：experiments/exdark.make_subsets
+  bootstrap: 0    # experiments/stats_ci 自助法重采样
+detector:
+  weights: yolo26n.pt
+  imgsz: 640
+  conf: 0.001     # 计算 mAP 用低阈值保留全部候选
+  pr_conf: 0.25   # Precision/Recall 统计阈值
+  iou_nms: 0.7
