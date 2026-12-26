@@ -1,0 +1,277 @@
+<!doctype html>
+<!-- [INPUT] auto_view.py 嵌入的逐帧 JPEG、原始二值掩膜及数值表。
+[OUTPUT] 离线播放、逐帧查车和三组数据分列与汇总复核。源片帧号从 110 开始。
+[POS] 课程实验四结果展示。无网络请求，不在网页内推理。
+[PROTOCOL]: Update this header on change, then check CLAUDE.md -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>实验四 · 全自动车辆跟踪与越线</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f4;--ink:#142c33;--muted:#536a70;--line:#d5dfdc;--accent:#08725e;--soft:#e3f1e9;--dark:#102a32;--gold:#ffda70;--card:#fff;--aqua:#7becd3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}main{max-width:1392px;margin:auto;padding:0 clamp(16px,3.2vw,48px) 35px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,38px);line-height:1.23;font-weight:720;letter-spacing:-1.3px}h2{font-size:21px;line-height:1.4}h3{font-size:17px}p{color:var(--muted)}button,select,input{font:inherit;color:inherit;cursor:pointer}button,select{background:transparent;border:0;border-radius:7px;padding:8px 14px;font-size:14px;font-weight:580;line-height:1.4}button:hover{background:#e4eeeb}button[aria-pressed=true]{background:var(--dark);color:white}button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid #f39e39;outline-offset:3px}button,select{white-space:nowrap}input[type=range],input[type=checkbox]{accent-color:var(--accent)}[hidden]{display:none!important}.mono,.n,td,.num{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.35px}
+.mast{display:flex;align-items:center;justify-content:space-between;padding:24px 0 20px;gap:18px;flex-wrap:wrap}.eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--accent);letter-spacing:1.4px;font-weight:700;margin-bottom:8px}.mark{display:inline-flex;gap:3px;align-items:end}.mark i{background:var(--accent);width:5px;height:10px;border-radius:1px}.mark i:nth-child(2){height:15px}.mark i:nth-child(3){height:20px}.tabs{display:flex;border-bottom:1px solid var(--line);gap:25px}.tabs button{font-size:15px;background:none!important;border-radius:0;padding:10px 1px;border-bottom:3px solid transparent;color:var(--muted)}.tabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.lead{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 0 18px;border-top:1px solid var(--line);gap:12px;flex-wrap:wrap}.lead p{font-size:15px;color:#344f54}.stamp{font-weight:550;font-size:13px;color:var(--accent)}.split{display:grid;grid-template-columns:minmax(0,1fr) 304px;overflow:hidden;border-radius:13px;background:var(--dark);color:#f0f6f4;box-shadow:0 8px 24px #173b4012}.view{min-width:0;width:100%;position:relative;align-self:center;background:#091b20}.view canvas{display:block;width:100%;height:auto;cursor:crosshair}.side{padding:19px 21px;display:flex;flex-direction:column;gap:13px}.sidehead{display:flex;align-items:center;justify-content:space-between}.side h2{font-size:17px}.side .mono{font-size:13px;color:#acd4d3}.cargrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cargrid button{font-family:ui-monospace,monospace;font-size:17px;color:var(--t);border-radius:5px;border:1px solid #ffffff28;padding:7px 2px}.cargrid button:hover{background:#ffffff18}.cargrid button[aria-pressed=true]{color:#0c242c;border-color:var(--t);background:var(--t)}
+.zoom{position:relative;border-radius:6px;overflow:hidden;background:#0a2025;max-height:164px}.zoom canvas{width:100%;height:auto;display:block}.infobox{display:grid;grid-template-columns:1fr auto;row-gap:6px;align-items:baseline;font-size:14px}.infobox span{color:#b9cdce;font-size:13px}.infobox b{font-weight:570;text-align:right}.event{font-size:14px;background:#ffde7721;color:var(--gold);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;border:1px solid #ffdb7636;border-radius:6px;padding:11px 12px}.event:hover{background:#ffde7730}.event i{font-style:normal;font-size:17px}.controls{padding:15px 0}.time{display:flex;align-items:center;gap:17px}.play{background:var(--accent);color:white;min-width:86px;display:flex;align-items:center;gap:8px;justify-content:center}.play:hover{background:#085b50}.line{position:relative;flex:1;min-width:48px;display:flex;align-items:center}.line input{width:100%;margin:0;z-index:1;background:none}.line i{background:#aa6200;width:2px;position:absolute;height:8px;top:-6px}.time .mono{font-size:14px;min-width:72px;text-align:right}.more{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin-top:12px}.btnwrap,.checks{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btnwrap button,.btnwrap select,.select{border:1px solid #cbd9d5;background:white;padding:7px 10px;font-size:13px}.btnwrap button:hover{background:#eef4f1}.checks{gap:16px;font-size:14px}.checks label{display:flex;gap:6px;align-items:center;cursor:pointer}.checks input{width:16px;height:16px;margin:0}.notes{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid var(--line);padding:17px 0}.notes h3{margin-bottom:4px}.notes p,.fine{font-size:14px}.fine{color:var(--muted)}
+.pad{padding-top:17px;border-top:1px solid var(--line)}.filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:15px}.filters button{border:1px solid var(--line)}.filters button[aria-pressed=true]{border-color:var(--dark)}.scorecard{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:15px 0}.metric{background:white;border:1px solid var(--line);padding:17px 19px;border-radius:10px}.metric span{font-size:14px;color:#29454c}.metric b{display:block;font-weight:670;font-size:26px;margin:4px 0}.metric .track{height:6px;border-radius:3px;background:#e2ebe6;overflow:hidden;margin:6px 0 7px}.track i{display:block;background:var(--accent);height:100%;border-radius:3px}.metric p{font-size:13px}.tablediv{overflow:auto;background:white;border:1px solid var(--line);border-radius:9px;margin:15px 0}table{border-collapse:collapse;text-align:right;width:100%;font-size:14px;white-space:nowrap}th,td{padding:9px 14px;border-bottom:1px solid #e3e9e7;font-weight:480}thead th{background:#edf1ef;font-size:13px;color:#41575d}th:first-child{text-align:left}tbody tr:last-child>*{border-bottom:none}tbody tr.active{background:#dcf1e8;color:#075847}tbody tr.active>*{font-weight:700}tbody tr:hover{background:#eaf4f1}.dots{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}.dots label{font-size:14px}.em{font-weight:650;color:var(--accent)}.conclusion{color:var(--ink);font-size:16px;line-height:1.8;margin:9px 0}.art{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);gap:24px;padding:22px;background:white;border:1px solid var(--line);border-radius:12px;align-items:start}.art img{display:block;max-height:66vh;max-width:100%;margin:auto}.art p{margin:12px 0}.art .eyebrow{letter-spacing:.5px}.foot{border-top:1px solid var(--line);margin-top:10px;padding-top:15px;color:#60757a;font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:1050px){.split{grid-template-columns:minmax(0,1fr) 242px}.side{padding:13px 15px;gap:9px}.infobox{row-gap:3px}.side .mono{font-size:12px}.side h2{font-size:16px}.event{padding:8px}.cargrid button{font-size:15px}.metric{padding:14px}.art{grid-template-columns:1.5fr 1fr}}
+@media(max-width:845px){.split{grid-template-columns:100%}.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:19px;row-gap:9px}.sidehead{grid-column:1}.zoom{grid-column:1;grid-row:2/5;align-self:center}.cargrid,.infobox,.event{grid-column:2}.cargrid{grid-row:1/3}.infobox{grid-row:3}.event{grid-row:4}.scorecard{gap:8px}.metric b{font-size:20px}.art{grid-template-columns:1fr;gap:19px;padding:16px}.notes{grid-template-columns:1fr;gap:12px}.mast{padding:18px 0 13px;gap:9px}.tabs{gap:16px}.tabs button{padding:8px 1px}.lead{padding:12px 0 15px;gap:4px}.time{gap:10px}.filters button{padding:7px 9px}.view{max-width:100%}}
+@media(max-width:560px){.side{padding:12px;gap:8px 13px}.sidehead h2{font-size:13px}.sidehead .mono{font-size:11px}.sidehead{gap:4px}.infobox{font-size:12px;row-gap:2px}.infobox span{font-size:11px}.cargrid{gap:4px}.cargrid button{font-size:13px;padding:6px 0}.tabs button{font-size:14px}.lead p{font-size:14px}.event{font-size:12px;padding:6px;gap:3px}.event i{display:none}.checks{gap:10px;font-size:13px}.checks label{gap:4px}.checks input{width:14px;height:14px}.scorecard{grid-template-columns:1fr}.metric{display:grid;grid-template-columns:1fr auto;align-items:center;padding:9px 13px}.metric b{font-size:18px;margin:0}.track,.metric p{grid-column:1/-1}.time .mono{font-size:12px;min-width:58px}.play{min-width:62px;padding:8px;gap:4px;font-size:13px}.btnwrap{gap:6px}.btnwrap button,.btnwrap select{font-size:12px;padding:7px}.art{padding:12px}.eyebrow{font-size:11px}.select{max-width:100%}.metric p{font-size:12px}}
+
+.curve{display:block;width:100%;height:auto}.side .series span{font-size:12px;color:#b9cdce}.series{margin-top:auto}.series+.event{margin-top:0}.zoom canvas{max-height:166px;object-fit:contain}.checks label{min-height:28px}
+@media(max-width:1260px){.series{display:none}.series+.event{margin-top:auto}}
+@media(min-width:846px) and (max-width:977px){.side{gap:6px}.zoom canvas{max-height:90px}.infobox{font-size:13px}}
+@media(max-width:845px){.zoom{max-height:unset}.zoom canvas{max-height:unset}.side .zoom{display:flex;align-items:center}}
+</style>
+</head>
+<body>
+<main>
+<header class="mast">
+<div><div class="eyebrow"><span class="mark"><i></i><i></i><i></i></span>计算机视觉　/　实验四　·　MobileSAM</div><h1>全自动车辆跟踪与越线</h1></div>
+<nav class="tabs" aria-label="查看内容"><button data-tab="replay" aria-pressed="true">课程视频</button><button data-tab="results" aria-pressed="false">实测结果</button><button data-tab="cases" aria-pressed="false">逐帧案例</button></nav>
+</header>
+<section id="replay">
+<div class="lead"><p>首帧没有手画框。程序自动分配了 5 个编号，逐帧分割车身，并记录质心第一次越线。</p><span class="stamp">141 帧　/　25 帧每秒　/　5.64 秒</span></div>
+<div class="split">
+<div class="view"><canvas id="frame" width="1280" height="720" aria-label="视频画面，选择车辆可在旁边放大"></canvas></div>
+<aside class="side">
+<div class="sidehead"><h2>选车查看</h2><span class="mono" id="source"></span></div>
+<div class="cargrid" id="cars"></div>
+<div class="zoom"><canvas id="zoom" width="496" height="256" aria-label="当前车辆局部放大"></canvas></div>
+<div class="infobox"><span>当前类别</span><b id="kind"></b><span>质心纵坐标</span><b class="mono" id="center"></b><span>相对黄线</span><b id="diff"></b><span>已记录越线</span><b id="alarms"></b></div>
+<div class="series"><span>全片质心纵坐标</span><canvas class="curve" id="curve" width="520" height="114" aria-label="纵坐标轨迹，黄虚线代表越线位置"></canvas></div>
+<button class="event" id="jump"><span>跳到 03 号首次越线</span><i>↗</i></button>
+</aside>
+</div>
+<div class="controls">
+<div class="time"><button id="play" class="play">▶ 播放</button><div class="line"><input type="range" id="seek" min="0" max="140" value="0" step="1" aria-label="片段帧号"><i id="pin"></i></div><span id="clock" class="mono"></span></div>
+<div class="more">
+<div class="btnwrap"><button id="prev">← 前一帧</button><button id="next">后一帧 →</button><button id="reset">回到首帧</button><select aria-label="播放速度" id="speed"><option value=".25">0.25 倍</option><option value=".5">0.5 倍</option><option value="1" selected>1 倍</option><option value="1.5">1.5 倍</option></select></div>
+<div class="checks"><label><input type="checkbox" id="boxes" checked>编号框</label><label><input type="checkbox" id="masks" checked>掩膜</label><label><input type="checkbox" id="paths" checked>轨迹</label><label><input type="checkbox" id="line" checked>越线位置</label></div>
+</div>
+</div>
+<div class="notes">
+<div><h3>第 203 帧和第 204 帧之间发生了什么？</h3><p id="cross"></p></div>
+<div><h3>这段录像能说明什么？</h3><p>5 个编号在全部 141 帧中都有输出。课程原片没有每辆车的完整人工标注。请在“实测结果”中查看独立数据上的漏检和换号。</p></div>
+</div>
+</section>
+<section id="results" class="pad" hidden>
+<div class="filters" id="sets"><button data-split="3" aria-pressed="true">合计 · 64 段</button><button data-split="0" aria-pressed="false">路侧 · 47 段</button><button data-split="1" aria-pressed="false">车载 · 9 段</button><button data-split="2" aria-pressed="false">追加车载 · 8 段</button></div>
+<p id="setdesc"></p>
+<div class="dots"><label for="method">查看方法</label><select class="select" id="method"></select></div>
+<div id="metrics" class="scorecard"></div>
+<p class="conclusion" id="focus"></p>
+<div class="tablediv"><table><thead><tr><th>自动跟踪方法</th><th>发现数</th><th>精确率</th><th>召回率</th><th>检测 F1</th><th>身份 IDF1</th><th>换号次数</th></tr></thead><tbody id="scores"></tbody></table></div>
+<div class="notes"><div><h3>怎样算发现，怎样算跟得稳？</h3><p>同一帧内，预测框和参考框的交并比至少为 0.50 才能一对一配对。发现只需配对过一次。持续跟踪要求同一编号覆盖该车至少 80% 的标注帧。IDF1 还要在全片内一对一对应两边的身份。</p></div><div><h3>哪些目标可能漏掉？</h3><p id="small"></p></div></div>
+<p class="fine" id="ignore"></p>
+</section>
+<section id="cases" class="pad" hidden>
+<div id="casebar" class="filters"></div>
+<article class="art"><img id="detail" alt=""><div><div class="eyebrow" id="example"></div><h2 id="topic"></h2><p id="explain"></p><p id="legend"></p><p class="fine">示例在实测后选取，便于检查一次具体决策。指标包括所有规定片段。</p></div></article>
+</section>
+<footer class="foot"><span>YOLO26 自动提框　·　跨帧分配编号　·　MobileSAM 分割车身</span><span>离线复核页　/　所有结果均已预先计算</span></footer>
+</main>
+<script id="payload" type="application/json">__RECORD__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('payload').textContent),info=data.info,frames=data.frames,last=frames.length-1;
+const colors=['#50f6d7','#ffb476','#97ccff','#dab5ff','#ff96a3'];
+const nameMap={car:'汽车',truck:'卡车',bus:'客车',bicycle:'自行车',motorcycle:'摩托车'};
+const fmt=x=>String(x).padStart(2,'0'),pct=x=>(100*Number(x)).toFixed(1)+'%',num=x=>Number(x).toLocaleString('en-US');
+const canvas=$('frame'),ctx=canvas.getContext('2d'),zoom=$('zoom').getContext('2d');
+const event=data.events[0],ex=+event.frame,ek=+event.id;
+const row=(i,k)=>frames[i].rows.find(x=>x.id===k);
+const cache=new Map();
+let i=0,key=ek,playing=false,token=0,tab='replay',timer=0,since=0,base=0;
+function fetchFrame(n){
+ if(!cache.has(n)){
+  const im=new Image();
+  im.src=data.images[n];
+  cache.set(n,im.decode().then(()=>im));
+ }
+ const v=cache.get(n);cache.delete(n);cache.set(n,v);
+ while(cache.size>12)cache.delete(cache.keys().next().value);
+ return v
+}
+const overlay=document.createElement('canvas'),mx=overlay.getContext('2d');
+function mask(m,c,context=ctx){
+ const [id,x,y,w,h,encoded]=m;if(!w||!h)return;
+ const packed=atob(encoded),val=parseInt(c.slice(1),16);
+ overlay.width=w;overlay.height=h;
+ const rgba=mx.createImageData(w,h),p=rgba.data;
+ for(let j=0;j<w*h;j++){
+  if(packed.charCodeAt(j>>3)&(128>>(j&7))){
+   const a=4*j;p[a]=val>>16;p[a+1]=(val>>8)&255;p[a+2]=val&255;p[a+3]=key===id?140:100;
+  }
+ }
+ mx.putImageData(rgba,0,0);context.drawImage(overlay,x,y)
+}
+function stroke(c,w){ctx.strokeStyle='#08202cbb';ctx.lineWidth=w+2;ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+function dot(x,y,c,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#102733';ctx.lineWidth=2;ctx.stroke()}
+function drawCurve(){
+ const c=$('curve').getContext('2d'),w=520,h=114;
+ const x=t=>8+(w-16)*t/last,y=v=>7+v*(h-14)/720;
+ c.clearRect(0,0,w,h);
+ c.beginPath();c.moveTo(8,y(info.line));c.lineTo(w-8,y(info.line));c.lineWidth=2.4;
+ c.setLineDash([9,6]);c.strokeStyle='#ffdc70';c.stroke();c.setLineDash([]);
+ for(const stop of [last,i]){
+  c.beginPath();for(let k=0;k<=stop;k++)c.lineTo(x(k),y(row(k,key).center_y));
+  c.lineWidth=4;c.strokeStyle=colors[key-1]+(stop===i?'ff':'70');c.stroke();
+ }
+ c.beginPath();c.arc(x(i),y(row(i,key).center_y),6.5,0,Math.PI*2);c.fillStyle=colors[key-1];c.fill();
+}
+function paint(im){
+ drawCurve();
+ ctx.drawImage(im,0,0);
+ const f=frames[i],a=row(i,key);
+ if($('masks').checked)for(const m of f.masks)mask(m,colors[m[0]-1]);
+ if($('line').checked){
+  ctx.setLineDash([22,11]);ctx.beginPath();ctx.moveTo(0,info.line);ctx.lineTo(info.width,info.line);stroke('#ffdf72',3);ctx.setLineDash([]);
+ }
+ const placed=[];
+ for(const r of f.rows){
+  const c=colors[r.id-1],focus=key===r.id;
+  if($('paths').checked){
+   ctx.beginPath();
+   for(let t=Math.max(0,i-42);t<=i;t++){const b=row(t,r.id);if(b)ctx.lineTo(b.center_x,b.center_y)}
+   stroke(c,2.7)
+  }
+  if($('boxes').checked){
+   const x=r.x1,y=r.y1,w=r.x2-x,h=r.y2-y;
+   ctx.beginPath();ctx.rect(x,y,w,h);stroke(c,focus?3.4:1.8)
+   const candidates=[[x,y-28],[x+w+5,y],[x-43,y],[x,y+h+4],[x+w+5,y-28],[x-44,y-28]];
+   const other=f.rows.filter(o=>o.id!==r.id).map(o=>[o.x1,o.y1,o.x2,o.y2]).concat(placed);
+   const [tx,ty]=candidates.find(([u,v])=>u>0&&v>0&&u<1241&&v<694&&!other.some(b=>b[0]<u+39&&b[2]>u-2&&b[1]<v+27&&b[3]>v-2))||candidates[0];
+   placed.push([tx,ty,tx+37,ty+25]);
+   ctx.fillStyle='#10242b';ctx.fillRect(tx-1,ty-1,39,27);ctx.fillStyle=c;ctx.fillRect(tx,ty,37,25);
+   ctx.fillStyle='#10242b';ctx.font='bold 20px monospace';ctx.fillText(fmt(r.id),tx+6,ty+20);
+  }
+  if($('paths').checked||$('boxes').checked)dot(r.center_x,r.center_y,c,focus?4.7:3.5)
+ }
+ const crop=Math.max(62,(a.x2-a.x1)*1.9,(a.y2-a.y1)*2.78),sy=crop*256/496;
+ const xx=Math.min(1280-crop,Math.max(0,a.center_x-crop/2)),yy=Math.min(720-sy,Math.max(0,a.center_y-sy/2));
+ zoom.drawImage(im,xx,yy,crop,sy,0,0,496,256);
+ const z=496/crop;
+ if($('masks').checked){
+  zoom.save();zoom.scale(z,z);zoom.translate(-xx,-yy);zoom.globalAlpha=.65;
+  mask(f.masks.find(x=>x[0]===key),colors[key-1],zoom);zoom.restore()
+ }
+ if($('line').checked){
+  zoom.save();zoom.setLineDash([19,10]);zoom.lineWidth=4;zoom.strokeStyle='#ffe171';
+  zoom.beginPath();zoom.moveTo(0,(info.line-yy)*z);zoom.lineTo(496,(info.line-yy)*z);zoom.stroke();zoom.restore()
+ }
+ if($('boxes').checked||$('paths').checked){
+  zoom.beginPath();zoom.arc((a.center_x-xx)*z,(a.center_y-yy)*z,5.5,0,Math.PI*2);
+  zoom.lineWidth=3;zoom.strokeStyle='#0d2429';zoom.fillStyle=colors[key-1];zoom.fill();zoom.stroke()
+ }
+ $('kind').textContent=nameMap[a.name];
+ $('source').textContent='原片 '+data.reference[i].source;
+ $('center').textContent=a.center_y.toFixed(2)+' px';
+ $('diff').textContent=(a.center_y>info.line?'下方 ':a.center_y<info.line?'上方 ':'线上 ')+Math.abs(a.center_y-info.line).toFixed(1)+' px';
+ $('alarms').textContent=data.events.filter(r=>+r.frame<=i).length+' 次';
+ $('clock').textContent=String(i).padStart(3,'0')+' / '+last;
+ $('seek').value=i;$('seek').setAttribute('aria-valuetext','片段第 '+i+' 帧，原片第 '+data.reference[i].source+' 帧');$('prev').disabled=i===0;$('next').disabled=i===last;
+ for(const b of $('cars').children)b.setAttribute('aria-pressed',+b.dataset.id===key);
+}
+async function show(n){
+ i=Math.max(0,Math.min(last,n));const ticket=++token;
+ const image=await fetchFrame(i);
+ if(ticket!==token)return;
+ paint(image);
+ for(let j=i+1;j<=Math.min(last,i+4);j++)fetchFrame(j)
+}
+function stop(){playing=false;cancelAnimationFrame(timer);$('play').textContent=i===last?'↺ 重播':'▶ 播放'}
+function step(n){stop();show(n);$('play').textContent=i===last?'↺ 重播':'▶ 播放'}
+function loop(now){
+ if(!playing)return;
+ const pos=base+Math.floor((now-since)*info.fps*Number($('speed').value)/1000);
+ if(pos>i)show(pos);
+ if(pos>=last){stop();return}
+ timer=requestAnimationFrame(loop)
+}
+$('play').onclick=()=>{
+ if(playing){stop();return}
+ if(i===last)show(0);playing=true;since=performance.now();base=i;
+ $('play').textContent='Ⅱ 暂停';timer=requestAnimationFrame(loop);
+};
+$('speed').onchange=()=>{base=i;since=performance.now()};
+$('prev').onclick=()=>step(i-1);$('next').onclick=()=>step(i+1);$('reset').onclick=()=>step(0);
+$('seek').oninput=e=>step(+e.target.value);$('jump').onclick=()=>{key=ek;step(ex)};
+$('pin').style.left=(100*ex/last)+'%';
+for(const s of ['masks','boxes','paths','line'])$(s).onchange=()=>show(i);
+for(const a of frames[0].rows){
+ const b=document.createElement('button');b.textContent=fmt(a.id);b.dataset.id=a.id;
+ b.style.setProperty('--t',colors[a.id-1]);b.setAttribute('aria-label','查看 '+a.id+' 号车');b.onclick=()=>{key=a.id;show(i)};
+ $('cars').appendChild(b)
+}
+canvas.onclick=e=>{
+ const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*1280/b.width,y=(e.clientY-b.top)*720/b.height;
+ const dist=a=>Math.hypot(a.center_x-x,a.center_y-y);
+ const selected=frames[i].rows.slice().sort((a,b)=>dist(a)-dist(b))[0];
+ if(dist(selected)<Math.max(39,selected.x2-selected.x1)){key=selected.id;show(i)}
+};
+document.addEventListener('keydown',e=>{
+ if(tab!=='replay'||/INPUT|SELECT/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(i+(e.key==='ArrowRight'?1:-1))}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}
+});
+$('cross').textContent='03 号车的质心纵坐标从 '+row(ex-1,ek).center_y.toFixed(2)+' 变为 '+row(ex,ek).center_y.toFixed(2)+' 像素，越过 y = 400。片段从原视频第 110 帧开始，片段第 94 帧对应原视频第 204 帧。';
+const methods={nano:'单模型 n · 相邻帧',medium:'单模型 m · 相邻帧',dual:'双模型 · 相邻帧',velocity:'双模型 · 运动预测',flow:'默认 · 运动与光流',memory:'默认 + 停留车辆记忆',sensitive:'高召回',sensitive_memory:'高召回 + 停留车辆记忆'};
+for(const [k,n] of Object.entries(methods))$('method').add(new Option(n,k));
+$('method').value='flow';
+const datasets=[['held','UA-DETRAC'],['held','KITTI-MOTS'],['extra','KITTI-MOTS'],['total','UA-DETRAC 与 KITTI-MOTS']];
+let dataset=3;
+function refresh(){
+ const [split,set]=datasets[dataset],list=dataset===3?data.overall:data.summary.filter(r=>r.split===split&&r.dataset===set);
+ const get=k=>list.find(r=>r.method===k),m=$('method').value,r=get(m);
+ for(const b of $('sets').children)b.setAttribute('aria-pressed',+b.dataset.split===dataset);
+ $('setdesc').textContent=set+'　·　'+num(r.videos)+' 段视频，'+num(r.frames)+' 帧，'+num(r.gt)+' 个逐帧车辆标注。'+(dataset===2?'这 8 段此前未参与单车实验，也没有用于确定参数。':'选参数使用的另外 17 段视频没有计入此表。');
+ $('metrics').textContent='';
+ for(const [title,count,den,explanation]of [['至少发现过一次',r.found,r.objects,'总共漏掉 '+(r.objects-r.found)+' 个参考编号'],['中途首次标注的车',r.enter_hit,r.entering,'排除首帧已有标注的车'],['同号覆盖至少八成',r.across80,r.objects,'同一辆车按一个编号累计']]){
+  const d=document.createElement('div');d.className='metric';
+  d.innerHTML='<span>'+title+'</span><b class="num">'+num(count)+' / '+num(den)+'</b><div class="track"><i style="width:'+pct(count/den)+'"></i></div><p>'+pct(count/den)+'　'+explanation+'</p>';
+  $('metrics').appendChild(d);
+ }
+ $('scores').textContent='';
+ for(const [k,n] of Object.entries(methods)){
+  const s=get(k),tr=document.createElement('tr');
+  if(m===k)tr.className='active';
+  for(const [j,v] of [n,num(s.found),pct(s.precision),pct(s.recall),pct(s.f1),pct(s.idf1),num(s.ids)].entries()){
+   const cell=document.createElement(j?'td':'th');cell.textContent=v;tr.appendChild(cell)
+  }
+  $('scores').appendChild(tr)
+ }
+ $('focus').textContent=dataset===3?
+  '从各车首次标注起算，前 3 帧内已找到 '+num(r.prompt3)+' 辆。每个标注帧都由同一编号跟住的有 '+num(r.perfect)+' 辆。'+num(r.switched)+' 辆经历过换号。全程共计 '+num(r.fp)+' 个误报框。':
+  dataset===0?'画面中线有 '+r.reference+' 次参考越线。'+methods[m]+' 发出 '+r.alarms+' 次报警，匹配 '+r.line3+' 次，误报 '+(r.alarms-r.line3)+' 次，漏报 '+(r.reference-r.line3)+' 次。容差为前后 3 帧。':
+ '以默认模式的相同轨迹作为输入。直接填满检测框时，全部参考车身的平均 IoU 为 '+Number(get('rect').all_mask_iou).toFixed(3)+'。用 MobileSAM 分割后为 '+Number(get('mask').all_mask_iou).toFixed(3)+'，漏检按零计。';
+ $('small').textContent='参考框短边小于 24 像素时，'+methods[m]+' 的逐帧召回率为 '+pct(r.tinyrec)+'。全部尺寸下共漏掉 '+num(r.fn)+' 个逐帧标注。同一辆车可以在多个时刻漏检。';
+ $('ignore').textContent='精确率按数据集忽略区规则统计。'+num(r.raw)+' 个输出中有 '+num(r.ignored)+' 个未匹配框符合豁免条件。如果全部按误报计，精确率为 '+pct(r.raw_precision)+'。车流测试只计汽车、客车和卡车。停留车辆记忆是看过保留组后增加的编号恢复实验。';
+}
+$('sets').onclick=e=>{if(e.target.dataset.split!==undefined){dataset=+e.target.dataset.split;refresh()}};
+$('method').onchange=refresh;
+function choose(n){
+ const item=data.cases[n];$('detail').src=item.image;$('detail').alt=item.title;
+ $('example').textContent=item.source;$('topic').textContent=item.title;
+ $('explain').textContent=item.description;$('legend').textContent=item.legend;
+ for(const b of $('casebar').children)b.setAttribute('aria-pressed',+b.dataset.n===n)
+}
+data.cases.forEach((c,n)=>{
+ const b=document.createElement('button');b.textContent=c.tab;b.dataset.n=n;b.onclick=()=>choose(n);$('casebar').appendChild(b)
+});
+for(const button of document.querySelectorAll('[data-tab]'))button.onclick=()=>{
+ stop();tab=button.dataset.tab;
+ for(const b of document.querySelectorAll('[data-tab]')){
+  const chosen=b.dataset.tab===tab;b.setAttribute('aria-pressed',chosen);$(b.dataset.tab).hidden=!chosen
+ }
+ if(tab==='results')refresh();
+ if(tab==='cases'&&!$('detail').getAttribute('src'))choose(0)
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+show(0);
+</script>
+</body>
+</html>

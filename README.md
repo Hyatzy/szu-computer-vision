@@ -11,11 +11,11 @@
 | [01　进阶图像拼接](labs/lab01/) | 自摄体育场的护栏恢复竖直，152 个跑道色带位置的平均错位从 0.434 降到 0.105 像素。 | [PDF](reports/01-panorama.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab01.zip) |
 | [02　YOLO26 单目深度估计](labs/lab02/) | 两张手机照片共六个测点。已知 A4 尺寸时自动测距误差为 1.82 厘米，跨图校准网络后为 6.87 厘米。单次学习校准将 NYU 654 张测试图的平均绝对误差从 66.80 降至 43.73 厘米。用四张训练图统一定标后，Depth8 四张验证图平均误差为 16.80 厘米。 | [PDF](reports/02-depth.pdf) · [交互复核](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab02-v4.0/lab02-review.html) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab02-v4.0/lab02.zip) |
 | [03　三维高斯泼溅](labs/lab03/) | 增加 24 张源照片后，六个机位的平均 PSNR 从 13.88 升至 29.90 dB，补色后为 30.97 dB。 | [PDF](reports/03-3dgs.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab03.zip) |
-| [04　MobileSAM 车辆跟踪](labs/lab04/) | 56 段保留视频共 1,013 条轨迹。路侧平均框 IoU 从 0.256 提至 0.800，车载可见车身的掩膜 IoU 从 0.202 提至 0.674。越线 F1 为 0.942，容差为 3 帧。 | [PDF](reports/04-mobilesam.pdf) · [交互复核](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04.zip) |
+| [04　MobileSAM 全自动多车跟踪](labs/lab04/) | 无需画框。64 段评估录像中，默认模式找到 1,472/1,482 个参考编号。1,242 辆车由同一个编号覆盖至少八成标注帧。课程原片的 5 个编号保持了 141 帧。 | [PDF](reports/04-mobilesam.pdf) · [演示视频](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v5.0/lab04-auto.mp4) · [逐帧复核](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v5.0/lab04-auto.html) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v5.0/lab04.zip) |
 
 [实验二 v4.0](https://github.com/Hyatzy/szu-computer-vision/releases/tag/lab02-v4.0) 的[交互复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab02-v4.0/lab02-review.html)下载后可直接用浏览器打开。完整工程含校准参数和测试结果。重跑 NYU Depth V2 时需另备 2.97 GB 原始数据。
 
-[实验四 v4.0](https://github.com/Hyatzy/szu-computer-vision/releases/tag/lab04-v4.0) 提供[逐车复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html)。可对照原始标注、追查错跟、切换越线容差。重跑外部视频请另备 [UA-DETRAC 和 KITTI-MOTS 输入](labs/lab04/reproduction.md)。
+[实验四 v5.0](https://github.com/Hyatzy/szu-computer-vision/releases/tag/lab04-v5.0) 支持[使用自己的视频](labs/lab04/automatic.md)。在复核页可以查看黑车的越线帧、比较 8 种跟踪方案、检查中途来车和漏检。原来的[给定首框实验](https://github.com/Hyatzy/szu-computer-vision/releases/tag/lab04-v4.0)仍可单独复核。
 
 ### 实验三的同一检验视角
 

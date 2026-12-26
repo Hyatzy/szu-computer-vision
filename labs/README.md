@@ -7,11 +7,11 @@
 | [01　进阶图像拼接](lab01/) | 跑道线对齐后，如何避免把直立的护栏拉弯？ | [PDF](../reports/01-panorama.pdf) | [lab01.zip · 139.7 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab01.zip) |
 | [02　YOLO26 单目深度估计](lab02/) | 已知 A4 纸尺寸能把测距误差降到多少？换到新房间后，深度校准还有效吗？ | [PDF](../reports/02-depth.pdf) · [交互复核](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab02-v4.0/lab02-review.html) | [lab02.zip · 104.9 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab02-v4.0/lab02.zip) |
 | [03　三维高斯泼溅](lab03/) | 加入相邻实拍视角后，椅子轮廓和背景分别恢复了多少？ | [PDF](../reports/03-3dgs.pdf) | [lab03.zip · 62.5 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab03.zip) |
-| [04　MobileSAM 复现与应用](lab04/) | 车流交会后还跟着指定的车吗？当车身重新可见时，第一帧能否找回？ | [PDF](../reports/04-mobilesam.pdf) · [交互复核](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html) | [lab04.zip · 110.0 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04.zip) |
+| [04　MobileSAM 全自动多车跟踪](lab04/) | 从空画面开始，能找到中途来车吗？遮挡后还能跟住原车吗？ | [PDF](../reports/04-mobilesam.pdf) · [演示视频](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v5.0/lab04-auto.mp4) · [逐帧复核](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v5.0/lab04-auto.html) | [lab04.zip · 269.6 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v5.0/lab04.zip) |
 
 [实验二 v4.0](https://github.com/Hyatzy/szu-computer-vision/releases/tag/lab02-v4.0) 的[交互复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab02-v4.0/lab02-review.html)下载后可直接用浏览器打开。完整工程含校准参数和测试结果。重跑 NYU Depth V2 时需另备 2.97 GB 原始数据。
 
-[实验四 v4.0](https://github.com/Hyatzy/szu-computer-vision/releases/tag/lab04-v4.0) 含课堂视频、模型、逐帧结果和预测掩膜。可直接核对汇总数据。重新跑外部跟踪需要[另备视频和标注](lab04/reproduction.md)。
+[实验四 v5.0](https://github.com/Hyatzy/szu-computer-vision/releases/tag/lab04-v5.0) 含模型、课堂原片、自动检测候选、逐帧轨迹、车身掩膜和两套实验的复核页。64 段评估视频中，默认模式发现 1,472/1,482 辆，身份 IDF1 为 88.74%。用自己的视频运行或复算外部数据，请看[操作说明](lab04/automatic.md)。
 
 ## 复现实验
 

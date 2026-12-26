@@ -1,0 +1,3 @@
+-r requirements-detection.txt
+scipy==1.18.1
+Pillow==13.0.0

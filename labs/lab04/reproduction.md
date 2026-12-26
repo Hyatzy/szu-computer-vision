@@ -1,6 +1,8 @@
 # 实验四的复现和逐帧核对
 
-[实验主页](README.md) · [外测规则](protocol.md) · [课堂遮挡对照](course_test.md) · [完整工程](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04.zip) · [离线复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html)
+[实验主页](README.md) · [外测规则](protocol.md) · [课堂遮挡对照](course_test.md) · [完整工程](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v5.0/lab04.zip) · [离线复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html)
+
+本页复现给定第一帧车辆框的原任务。自动找出车辆、为中途来车编号和批量分割，见[全自动跟踪](automatic.md)。两部分共用同一组原始图像，全自动实验另加入 8 段车载视频。
 
 ## 最快的核查方式
 

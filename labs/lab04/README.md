@@ -1,6 +1,72 @@
-# 实验四　MobileSAM 车辆跟踪与越线
+# 实验四　MobileSAM 全自动多车跟踪与越线
 
-[报告 PDF](https://github.com/Hyatzy/szu-computer-vision/blob/main/reports/04-mobilesam.pdf) · [下载离线复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html) · [完整工程 ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04.zip) · [复现与数据来源](reproduction.md) · [全部实验](https://github.com/Hyatzy/szu-computer-vision/tree/main/labs)
+[报告 PDF](https://github.com/Hyatzy/szu-computer-vision/blob/main/reports/04-mobilesam.pdf) · [演示视频](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v5.0/lab04-auto.mp4) · [逐帧复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v5.0/lab04-auto.html) · [完整工程 ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v5.0/lab04.zip) · [用自己的视频运行](automatic.md) · [全部实验](https://github.com/Hyatzy/szu-computer-vision/tree/main/labs)
+
+## 第 52 帧才出现的车，程序能自己找到吗？
+
+这辆出租车从右侧驶入。程序第一次看到它就分配了 20 号。对照 UA-DETRAC 视频 MVI_40161 的参考车 7，从第 52 帧到第 161 帧，110 个标注帧均匹配到了 20 号。标注结束后还输出了 39 帧，其中 25 帧位于忽略区，14 帧计入误报。
+
+![第 49 帧尚未入画，第 52 帧自动编号，第 62 帧框中心越线，第 84 帧保留原编号](outputs/auto/figures/newcar.jpg)
+
+青色为车身、自动框和质心轨迹。黄线在 y = 270。[分割质心](outputs/auto/analysis/road_crossings.csv)第 60 帧越线。检测框和参考框的中心都在第 62 帧越线，相差 0.08 秒。图中用原文件帧号，从 1 开始。表中的 `frame` 从 0 开始。[整段视频](outputs/auto/analysis/road_tracks.csv)共 200 帧，首帧分配 9 个编号，此后新增 23 个。换号会增加编号数，不能用它直接推算车流量。
+
+下载 `lab04.zip` 后按[安装步骤](automatic.md)准备环境。第一行复现课程视频，第二行换成自己的录像。程序从空状态开始，无需选择车辆、输入初始框、指定车辆数量或提供标注。
+
+```sh
+python src/auto_video.py --line 400
+python src/auto_video.py --source road.mp4 --output runs/road
+```
+
+YOLO26m 和 YOLO26n 逐帧检测车辆。程序结合运动预测、局部光流和一对一匹配延续编号，自动给新车分配编号，再将框交给 MobileSAM 分割。每个编号只记录首次越线。`--line` 只影响报警位置。程序保存带标注的 MP4、逐帧位置、掩膜及越线记录。在线算法只看当前帧和历史帧，在本机 CPU 上仍需离线处理录像。
+
+## 发现车辆和持续跟住车辆
+
+**默认方案在 1,482 个参考车辆编号中至少找到过 1,472 个。** 对于首帧之后才有标注的 1,134 个编号，找到 1,127 个。要求同一个预测编号覆盖该车至少八成标注帧时，达到要求的是 1,242 个。进一步要求每个标注帧都匹配到同一编号，只剩 938 个。
+
+| 64 段评估视频 | 至少发现一次 | 同号覆盖八成 | 逐帧精确率 | 逐帧召回率 | 身份 IDF1 | 换号次数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| YOLO26n 相邻帧 | 1,457 | 938 | 92.46% | 87.49% | 81.60% | 1,697 |
+| 默认 | 1,472 | 1,242 | 90.01% | 94.87% | 88.74% | 349 |
+| 默认 + 停留车辆记忆 | 1,472 | 1,247 | 90.01% | 94.87% | 89.36% | 328 |
+| 高召回 | 1,479 | 1,294 | 79.74% | 96.43% | 83.69% | 464 |
+| 高召回 + 停留车辆记忆 | 1,479 | 1,297 | 79.74% | 96.43% | 83.95% | 453 |
+
+- 81 段共 20,008 张不同图像。17 段用于开发。表中合并 47 段路侧、9 段车载保留视频和 8 段追加车载视频，共 16,718 帧，86,309 个车辆时刻。参考编号按视频单独统计，含短暂入画和边缘目标。只统计汽车、客车与卡车。不同片段可能来自同一机位，结果仅反映本批数据。
+- 逐帧配对要求框 IoU 至少为 0.50。身份 IDF1 要求全片预测编号和参考编号一一对应。默认模式输出 157,782 个框。无合格配对且过半面积在官方忽略区内的 66,819 个未匹配框按规则豁免。全部算作误报时精确率为 51.89%。[计分约定](automatic-protocol.md)给出每项规则。
+- 想尽量少漏车可选 `--method sensitive`。找回了默认模式漏掉的 10 个编号中的 8 个，又漏掉原来找到的 1 个。误报框从 9,085 增到 21,143。路侧首次越线允许前后 3 帧，默认命中 414/425、误报 32 次。高召回命中 416/425、误报 38 次。
+- [逐段成绩](outputs/auto/videos.csv) · [逐车记录](outputs/auto/vehicles.csv) · [逐组汇总](outputs/auto/summary.csv) · [八种跟踪方式](outputs/auto/analysis/overall.csv) · [发现时机](outputs/auto/analysis/discovery.csv) · [越线报警](outputs/auto/alarms.csv) · [按视频成对重抽](outputs/auto/analysis/paired.csv)
+
+### 车停在原地，为什么换了号？
+
+![行人遮挡前后，同一辆车的预测编号变化。灰色为未命中的帧](outputs/auto/figures/parked.jpg)
+
+在 KITTI-MOTS 0016 中，行人挡住 1002 号车后，默认方法先后用了 07、28 等编号。打开 `--remember` 后，在检测框完全相同的条件下，170 个匹配帧均使用 02 号。灰色的 39 个未匹配帧依然保留。这个例子启发了[停留车辆编号恢复](memory-protocol.md)，因此另在固定规则后评估 8 段追加车载视频。3 段的 IDF1 提高，5 段持平，换号从 181 次降到 177 次。两辆车轮流停在同一位置时有接错的风险，默认关闭。
+
+### 还有哪些车没找到？
+
+![三个漏检的参考车辆和一处没有相应车辆实例标注的输出](outputs/auto/figures/missed.jpg)
+
+黄框为高召回模式始终未命中的三个编号。左上有楼梯遮挡，右上仅露出车顶，左下贴近画面边缘。右下青框是实际预测。0017 虽可看到货车，但没有相应的车辆实例标注，默认输出的 145 个框全部计入误报。[逐例核对候选](outputs/auto/analysis/misses.csv) · [无标注帧统计](outputs/auto/analysis/empty.csv)
+
+### 自动框能否给出更准确的车身轮廓？
+
+![自动填框和自动提示 MobileSAM 的轮廓对比。黄色为参考，青色为预测](outputs/auto/figures/masks.jpg)
+
+固定默认模式的框，再比较填满整个框和用它提示 MobileSAM 的结果。在 9 段车载保留视频上，平均像素 IoU 从 0.685 提高到 0.783。在 8 段追加视频上，平均像素 IoU 从 0.649 提高到 0.764。 未匹配的参考车身计零。按视频分开看，16 段有参考车身的视频全部提高，另一段无可评分的参考车身。图中上排去掉了车顶和车底的背景，下排的自动框只覆盖车尾，分割后 IoU 反而降低。检测时没找到的车无法靠后续分割补回。
+
+### 混合车流与课程原片
+
+![混合车流中的 13 号自行车和附近车辆](outputs/auto/figures/mixed.jpg)
+
+通用入口还支持自行车、摩托车。将 KITTI 0016 无损封装成视频再跑通用程序，209 帧均同时输出了两轮车和四轮车。图中以青色标出 13 号自行车，黄色标出附近的汽车。骑行者标注包含人和车，这里只做功能检查。[混合车流编号记录](outputs/auto/mixed/identities.csv) · [按原始 Car、Van、Truck 框另行统计](outputs/auto/analysis/fleet.csv)
+
+![课程视频从空状态自动发现五车，原片 203 帧到 204 帧之间黑车越线](outputs/auto/figures/course.jpg)
+
+课程原片的 141 帧始终输出相同的 5 个编号，得到 705 个非空掩膜。跟踪结束后核对，03 号对应原任务的黑车。其质心从 y = 398.78 移到 401.20，在原片第 204 帧越过 y = 400。同一段 5.64 秒的录像在 Apple M5 上分别用 [CPU](outputs/auto/demo/metadata.json) 和 [MPS](outputs/auto/mps/metadata.json) 跑一次，处理耗时 464.4 秒和 39.2 秒，未计模型加载和视频导出。两次的 705 个编号与帧号组合完全一致，质心平均相差 0.06 像素，越线帧相同。课程视频没有全车人工逐帧标注，判断漏车与换号采用上文的外部视频。
+
+[复现与数据准备](automatic.md) · [输入清单](outputs/auto/inputs.csv) · [课程逐帧对照](outputs/auto/analysis/course.csv) · [原先给定首框的交互复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html)
+
+---
 
 ## 车流里，跟住的还是最初指定的那辆车吗？
 
@@ -21,7 +87,7 @@ UA-DETRAC 路侧相机。黄色是参考框，橙色虚线是原透视预测，�
 | 自适应重分割与车辆检测 | 0.800 | 0.674 | 22 | 1 | 0.942 | 14,912 |
 
 - 路侧 47 段、872 条轨迹、53,373 个后续评分时刻。车载 9 段、141 条轨迹、5,071 个后续评分时刻。先求每辆车的平均 IoU，再对车辆等权平均。路侧度量框，车载度量可见车身像素。提示帧不计入均值，没有输出的有效标注帧计零。
-- 同一轨迹连续至少 3 帧更贴近其他车辆，且与其他车辆的 IoU 大于 0.5，计一次持续错跟。无输出不会计成错跟。评测考查给定首框后的身份保持和位置预测，未评估自动发现新车。
+- 同一轨迹连续至少 3 帧更贴近其他车辆，且与其他车辆的 IoU 大于 0.5，计一次持续错跟。无输出不会计成错跟。本节只评价给定首框后的身份保持和位置预测。自动发现视频中途出现的车辆在上文另行计分。
 - 在原光流方案上加入首步相机运动、模板匹配、静止保护和自适应重分割。融合版再根据中心偏差、尺度、重叠与置信度筛选 YOLO26n 候选。分割调用包含首帧和被拒绝的重分割。融合版还需要检测计算，未将缓存运行的耗时当成实时速度。
 
 ![按视频比较两种方法](outputs/real/figures/paired.png)
@@ -66,7 +132,7 @@ KITTI-MOTS 车载画面。黄线标出可见车身，另两条线的颜色与路
 
 [切换规则](course_test.md) · [原片与原有九组](outputs/real/course/gate_summary.csv) · [新增十二组](outputs/real/course/stress/gate_summary.csv)
 
-下载[离线复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html)后在浏览器中打开。选取样例、展开关键帧多车全景、切换预测层、查看任一视频的逐车分数或调整越线容差。只检查表格时可直接运行以下命令。完整工程另含课堂原片、两份模型权重、检测候选和打包的车载预测掩膜。完整复跑外测需要另备[数据集原图和标注](reproduction.md)。
+下载[离线复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html)后在浏览器中打开。选取样例、展开关键帧多车全景、切换预测层、查看任一视频的逐车分数或调整越线容差。只检查表格时可直接运行以下命令。完整工程另含课堂原片、三份模型权重、检测候选和打包的车载预测掩膜。完整复跑外测需要另备[数据集原图和标注](reproduction.md)。
 
 ```bash
 python src/traffic_metrics.py

@@ -1,0 +1,57 @@
+{
+  "source": "K16.mkv",
+  "input_sha256": "7cc253f9bd2409bbb195f487a2108a8946842e0a603b18640d283f17f3437eea",
+  "width": 1224,
+  "height": 370,
+  "fps": 10.0,
+  "line": 185,
+  "frames": 209,
+  "method": "flow",
+  "device": "cpu",
+  "uses_masks": true,
+  "detections": [
+    {
+      "model": "yolo26m.pt",
+      "weights_sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+      "size": 1280,
+      "half": false,
+      "flip": false,
+      "classes": [
+        1,
+        2,
+        3,
+        5,
+        7
+      ],
+      "threshold": 0.035,
+      "ultralytics": "8.4.233"
+    },
+    {
+      "model": "yolo26n.pt",
+      "weights_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+      "size": 960,
+      "half": false,
+      "flip": false,
+      "classes": [
+        1,
+        2,
+        3,
+        5,
+        7
+      ],
+      "threshold": 0.07,
+      "ultralytics": "8.4.233"
+    }
+  ],
+  "mobile_sam_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+  "identities": 21,
+  "ids_min5": 19,
+  "observations": 1231,
+  "empty_masks": 0,
+  "alarms": 2,
+  "initial": 5,
+  "max_visible": 9,
+  "encodings": 209,
+  "inference_seconds": 421.8145,
+  "remember": true
+}
