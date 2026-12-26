@@ -21,7 +21,7 @@ Poster 00012，从左到右依次为参考照片、原稀疏方法、稠密初�
 
 ## NightVision-X　让暗处更清楚，同时保留灯光细节
 
-[**打开在线体验版**](https://hyatzy.github.io/nightvision-x-browser/)　·　[期末报告 PDF](reports/05-nightvision-x.pdf)　·　[课堂演示 PPTX](reports/NightVision-X.pptx)　·　[魔搭创空间](https://www.modelscope.cn/studios/hyatzywww/NightVision-X)
+[**打开在线体验版**](https://hyatzy.github.io/nightvision-x-browser/)　·　[期末报告 PDF](reports/05-nightvision-x.pdf)　·　[课堂演示 PPTX · 第 15 页看高考前自摄喊楼夜景](reports/NightVision-X.pptx)　·　[魔搭创空间](https://www.modelscope.cn/studios/hyatzywww/NightVision-X)
 
 打开浏览器版，选择夜间街景，拖动分隔线比较原图和增强结果。再切到“目标检测”，观察同一辆车、同一处路灯在三种输入下的变化。模型在本机浏览器运行，首次打开需要加载模型和运行时。自己的图片和视频留在本机。
 

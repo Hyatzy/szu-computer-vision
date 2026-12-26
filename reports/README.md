@@ -8,6 +8,6 @@
 | [实验二 · YOLO26 单目深度估计](02-depth.pdf) | 第 12 页看 Depth8，第 13 页看自摄纸面测距 | [网络与已知尺寸对照](../labs/lab02/)分开报告推理开销、角点扰动与适用条件。 |
 | [实验三 · 三维高斯泼溅](03-3dgs.pdf) | 第 14–16 页看多视角拟合、误差与低覆盖区 | [局部高斯重建](../labs/lab03/)包含六个检验机位、分组结果和两组相机环绕演示。 |
 | [实验四 · MobileSAM 复现与应用](04-mobilesam.pdf) | 第 10–11 页看棋盘格与长遮挡 | [连续 141 帧的跟踪](../labs/lab04/)对比匀速和透视外推，另附九种遮挡的逐帧记录。 |
-| [期末 · NightVision-X](05-nightvision-x.pdf) | [课堂演示 PPTX](NightVision-X.pptx) 第 7–11 页看指标，第 12–14 页看图像 | 比较原图、Multinex 与局部自适应融合。第 15 页提供在线体验版、GitHub 和魔搭入口。 |
+| [期末 · NightVision-X](05-nightvision-x.pdf) | [课堂演示 PPTX](NightVision-X.pptx) 第 7–11 页看指标，第 12–14 页看增强与检测图像 | 第 15 页展示高考前自摄的喊楼夜景，三列依次为原图、Multinex、Multinex + LAM。第 16 页提供在线体验版、GitHub 和魔搭入口。 |
 
 [返回课程主页](../README.md) · [打开在线体验版](https://hyatzy.github.io/nightvision-x-browser/)
