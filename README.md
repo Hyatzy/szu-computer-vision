@@ -1,10 +1,21 @@
 # 计算机视觉与人工智能基础
 
-深圳大学 · 2026 秋季学期　｜　[四次实验与期末报告](reports/)　·　[项目源码与结果](project/)　·　[完整构建下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/v1.0.0)
+深圳大学 · 2026 秋季学期　｜　[课程报告与演示](reports/)　·　[四项实验源码](labs/)　·　[实验工程下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/labs-v2.0)　·　[期末项目](project/)　·　[期末构建下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/v1.0.0)
+
+## 四次实验
+
+点实验名称可直接看结果图、运行步骤和源代码。需要在本地复现时，下载对应 ZIP，模型权重和实验输入均在包内。
+
+| 实验 | 实测发现 | 报告与工程 |
+| --- | --- | --- |
+| [01　进阶图像拼接](labs/lab01/) | 横移拍摄时，地面修正将跑道色带的左右纵向偏差从 2.95、0.77 降至 0.57、0.30 像素。 | [PDF](reports/01-panorama.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab01.zip) |
+| [02　YOLO26 单目深度估计](labs/lab02/) | Depth8 四图平均误差从 0.731 降至 0.443 米。直接迁移手机倍率后反升至 0.766 米。 | [PDF](reports/02-depth.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab02.zip) |
+| [03　三维高斯泼溅](labs/lab03/) | 更换背景并筛点后，两检验视角 PSNR 达 13.20 和 13.61 dB。拟合单个视角的颜色未改善其他视角。 | [PDF](reports/03-3dgs.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab03.zip) |
+| [04　MobileSAM 车辆跟踪](labs/lab04/) | 近线加密使八帧近似轮廓 IoU 从 0.811 增至 0.843。模拟遮挡后，固定间隔方案更稳。 | [PDF](reports/04-mobilesam.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab04.zip) |
 
 ## NightVision-X　让暗处更清楚，同时保留灯光细节
 
-[**在浏览器中试用**](https://hyatzy.github.io/nightvision-x-browser/)　·　[期末报告 PDF](reports/05-nightvision-x.pdf)　·　[课堂演示 PPTX](reports/NightVision-X.pptx)　·　[魔搭创空间](https://www.modelscope.cn/studios/hyatzywww/NightVision-X)
+[**打开在线体验版**](https://hyatzy.github.io/nightvision-x-browser/)　·　[期末报告 PDF](reports/05-nightvision-x.pdf)　·　[课堂演示 PPTX](reports/NightVision-X.pptx)　·　[魔搭创空间](https://www.modelscope.cn/studios/hyatzywww/NightVision-X)
 
 打开浏览器版，选择夜间街景，拖动分隔线比较原图和增强结果。再切到“目标检测”，观察同一辆车、同一处路灯在三种输入下的变化。模型在本机浏览器运行，首次打开需要加载模型和运行时。自己的图片和视频留在本机。
 
@@ -14,13 +25,4 @@
 
 想核对结果，可查看[分组统计](project/docs/结果汇总.md)、[置信区间](project/outputs/stats/win_v1/ci.csv)和[四组图像对照](project/outputs/figures/win_v1/fig_exdark_mixed.png)。[运行指南](project/README.md)分别介绍浏览器版、Python 实验工程和魔搭部署包。[SHA-256 校验值](SHA256SUMS.txt)对应三个发布附件。
 
-## 四次实验
-
-| 报告 | 实验问题 | 主要结果 |
-| --- | --- | --- |
-| [01　进阶图像拼接](reports/01-panorama.pdf) | 如何减轻全景两端的拉伸和近处重影？ | 改用柱面投影，结合地面单应和缝合线，失败案例的两处地面错位均降至 2 像素以内。 |
-| [02　YOLO26 单目深度估计](reports/02-depth.pdf) | 提高输入分辨率能否改善实际测距？ | 六点平均绝对误差由 4.079 m 降至 2.073 m，推理时间增加。 |
-| [03　三维高斯泼溅](reports/03-3dgs.pdf) | 如何验证投影和遮挡顺序？ | 先手算两个高斯的合成颜色，再用三个真实视角检验尺度、遮挡与细节。 |
-| [04　MobileSAM 复现与应用](reports/04-mobilesam.pdf) | 如何追踪同一辆车并判断越线？ | 首次观察到越线在原视频第 205 帧。加入光流后，复测速度约为逐帧分割的 3.63 倍。 |
-
-公开版已去除报告和演示文稿中的姓名与学号。实验结果及图表保留原始数值。四次实验提供报告，期末项目另附可运行版本与实验记录。
+公开报告与演示已去掉姓名和学号。自摄手机原图的公开副本也去掉了定位数据。
