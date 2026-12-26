@@ -1,6 +1,6 @@
 # 计算机视觉与人工智能基础
 
-深圳大学 · 2026 秋季学期　｜　[课程报告与演示](reports/)　·　[四项实验源码](labs/)　·　[实验工程下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/labs-v2.0)　·　[期末项目](project/)　·　[期末构建下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/v1.0.0)
+深圳大学 · 2026 秋季学期　｜　[课程报告与演示](reports/)　·　[四项实验源码](labs/)　·　[实验工程下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/labs-v3.0)　·　[期末项目](project/)　·　[期末构建下载](https://github.com/Hyatzy/szu-computer-vision/releases/tag/v1.0.0)
 
 ## 四次实验
 
@@ -8,10 +8,16 @@
 
 | 实验 | 实测发现 | 报告与工程 |
 | --- | --- | --- |
-| [01　进阶图像拼接](labs/lab01/) | 横移拍摄时，地面修正将跑道色带的左右纵向偏差从 2.95、0.77 降至 0.57、0.30 像素。 | [PDF](reports/01-panorama.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab01.zip) |
-| [02　YOLO26 单目深度估计](labs/lab02/) | Depth8 四图平均误差从 0.731 降至 0.443 米。直接迁移手机倍率后反升至 0.766 米。 | [PDF](reports/02-depth.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab02.zip) |
-| [03　三维高斯泼溅](labs/lab03/) | 更换背景并筛点后，两检验视角 PSNR 达 13.20 和 13.61 dB。拟合单个视角的颜色未改善其他视角。 | [PDF](reports/03-3dgs.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab03.zip) |
-| [04　MobileSAM 车辆跟踪](labs/lab04/) | 近线加密使八帧近似轮廓 IoU 从 0.811 增至 0.843。模拟遮挡后，固定间隔方案更稳。 | [PDF](reports/04-mobilesam.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab04.zip) |
+| [01　进阶图像拼接](labs/lab01/) | 自摄体育场的护栏恢复竖直，152 个跑道色带位置的平均错位从 0.434 降到 0.105 像素。 | [PDF](reports/01-panorama.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab01.zip) |
+| [02　YOLO26 单目深度估计](labs/lab02/) | Depth8 四图平均绝对误差从 0.443 降到 0.394 米。另测近似等高的纸面标记，六点平均误差为 3.47 厘米。 | [PDF](reports/02-depth.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab02.zip) |
+| [03　三维高斯泼溅](labs/lab03/) | 增加 24 张源照片后，六个机位的平均 PSNR 从 13.88 升至 29.90 dB，补色后为 30.97 dB。 | [PDF](reports/03-3dgs.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab03.zip) |
+| [04　MobileSAM 车辆跟踪](labs/lab04/) | 同一车辆九种合成遮挡下，八帧近似轮廓的平均 IoU 为 0.869。原片的模型调用从 18 次降为 11 次。 | [PDF](reports/04-mobilesam.pdf) · [ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab04.zip) |
+
+### 实验三的同一检验视角
+
+![从左到右依次为参考照片、原稀疏方法、稠密初始化、拟合并补色](labs/lab03/outputs/novel/row_12.png)
+
+Poster 00012，从左到右依次为参考照片、原稀疏方法、稠密初始化、拟合并补色。另可[查看相机环绕演示](labs/lab03/outputs/novel/orbit.gif)或[核对全部机位的指标](labs/lab03/outputs/novel/scores.csv)。
 
 ## NightVision-X　让暗处更清楚，同时保留灯光细节
 

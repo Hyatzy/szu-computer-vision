@@ -1,5 +1,7 @@
 # 简化版三维高斯泼溅（3DGS）正向渲染 —— 运行说明
 
+局部高斯拟合另需 OpenCV 和 C++17，命令及七个机位的分工见[工程首页](../README.md)。下文记录基础渲染实验。
+
 ## 依赖
 - Python ≥ 3.9，原始实验需 numpy + Pillow，扩展实验还需 SciPy（不需要 pycolmap、不需要 opencv、不需要 venv）
 - 实际验证环境（macOS，2026-12-05）：Python 3.9.6 / numpy 2.0.2 / Pillow 11.3.0，全流程 **2.6 秒**

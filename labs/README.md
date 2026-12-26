@@ -4,13 +4,13 @@
 
 | 实验 | 想验证的问题 | 阅读报告 | 下载运行 |
 | --- | --- | --- | --- |
-| [01　进阶图像拼接](lab01/) | 修正光流后，跑道色带实际对齐了吗？ | [PDF](../reports/01-panorama.pdf) | [lab01.zip · 134.5 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab01.zip) |
-| [02　YOLO26 单目深度估计](lab02/) | 手机实测的倍率能否换相机继续用？ | [PDF](../reports/02-depth.pdf) | [lab02.zip · 77.3 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab02.zip) |
-| [03　三维高斯泼溅](lab03/) | 给一个视角拟合颜色，其他视角会变好吗？ | [PDF](../reports/03-3dgs.pdf) | [lab03.zip · 5.2 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab03.zip) |
-| [04　MobileSAM 复现与应用](lab04/) | 遮挡发生在越线附近时，加密分割有帮助吗？ | [PDF](../reports/04-mobilesam.pdf) | [lab04.zip · 50.1 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v2.0/lab04.zip) |
+| [01　进阶图像拼接](lab01/) | 跑道线对齐后，如何避免把直立的护栏拉弯？ | [PDF](../reports/01-panorama.pdf) | [lab01.zip · 139.7 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab01.zip) |
+| [02　YOLO26 单目深度估计](lab02/) | 多次预测能减少多大误差？纸面尺寸又能提供哪些信息？ | [PDF](../reports/02-depth.pdf) | [lab02.zip · 86.5 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab02.zip) |
+| [03　三维高斯泼溅](lab03/) | 加入相邻实拍视角后，椅子轮廓和背景分别恢复了多少？ | [PDF](../reports/03-3dgs.pdf) | [lab03.zip · 62.5 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab03.zip) |
+| [04　MobileSAM 复现与应用](lab04/) | 车身被遮挡时，透视预测能否跟上车辆靠近镜头的速度？ | [PDF](../reports/04-mobilesam.pdf) | [lab04.zip · 53.6 MiB](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab04.zip) |
 
 ## 复现实验
 
 从上表下载所需的 ZIP，解压并进入对应子目录。按包内 README 选择 Python 版本，建议不同实验使用独立的虚拟环境。复跑会更新解压目录里的结果，若要逐项比对，请保留一份原始副本。每个工程注明了外部代码、模型或数据的来源，原有许可继续适用。
 
-[SHA-256 文件校验值](SHA256SUMS.txt) · [完整工程发布页](https://github.com/Hyatzy/szu-computer-vision/releases/tag/labs-v2.0) · [NightVision-X 期末项目](../project/) · [返回首页](../)
+[SHA-256 文件校验值](SHA256SUMS.txt) · [完整工程发布页](https://github.com/Hyatzy/szu-computer-vision/releases/tag/labs-v3.0) · [NightVision-X 期末项目](../project/) · [返回首页](../)
