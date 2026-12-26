@@ -1,0 +1,11 @@
+split,method,events,tracks,first_iou,first_ok,within5_ok,complete5,complete5_ok
+dev,perspective,12,11,0.1679244654,2,2,10,2
+held,perspective,74,67,0.1548059796,12,12,66,12
+dev,flow,12,11,0.5296456803,8,8,10,7
+held,flow,74,67,0.3190274914,26,30,66,29
+dev,refresh,12,11,0.5736269674,9,9,10,8
+held,refresh,74,67,0.4296185784,39,45,66,44
+dev,no_detector,12,11,0.5388204205,7,8,10,7
+held,no_detector,74,67,0.4179441455,33,39,66,38
+dev,identity,12,11,0.6713842659,9,9,10,7
+held,identity,74,67,0.5768094328,50,50,66,47

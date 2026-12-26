@@ -1,0 +1,448 @@
+<!doctype html>
+<!-- [INPUT] 已校验的逐视频、逐车指标及样例裁剪。
+[OUTPUT] 可切换数据集、对照轮廓与定位失败的单文件复核页。
+[POS] 由 traffic_cases.py 注入静态结果。无外部脚本、字体或数据请求。
+[PROTOCOL]: Update this header on change, then check CLAUDE.md -->
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>实验四 · 多车跟踪与越线复核</title>
+<style>
+*{box-sizing:border-box}
+:root{--text:#142f35;--muted:#566e74;--line:#d6e0df;--pine:#046d61;--bg:#f5f7f5;--orange:#ad482d;--cream:#f1eee3;--teal:#007c77}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.68 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:calc(100% - 76px);max-width:1190px;margin:auto;padding:28px 0 54px}
+a{color:var(--pine);text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit;accent-color:var(--teal)}
+button,select{padding:7px 14px;cursor:pointer;background:white;border:1px solid var(--line);border-radius:7px}
+button:hover,select:hover{border-color:var(--teal)}
+button:disabled{opacity:.38;cursor:default}
+button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #de9c2f;outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2px solid var(--text);padding-bottom:14px;font-weight:620;font-size:14px}
+nav, .flex,.toggle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--muted);font-size:13px;margin-left:10px}
+nav a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+h1{text-wrap:balance;font-size:clamp(28px,3.5vw,44px);line-height:1.22;font-weight:690;margin:21px 0 12px;letter-spacing:-.035em}
+h2{font-size:23px;line-height:1.4;font-weight:690;letter-spacing:-.015em}
+h3{font-size:18px;line-height:1.45}
+p{max-width:86ch}
+.sub{font-size:14px;color:var(--muted)}
+.mark{letter-spacing:.09em;color:var(--pine);font-size:12px;font-weight:700}
+.deck{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px;justify-content:space-between;margin:12px 0 21px}
+.toggle{background:white;padding:4px;border-radius:10px;gap:5px;border:1px solid var(--line)}
+.toggle button{border-color:transparent;font-weight:570}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--line);border-radius:11px;padding:20px 0}
+.stat{padding:0 25px;border-left:1px solid var(--line)}
+.stat:first-child{border:0}
+.stat small{display:block;font-size:13px;color:var(--muted)}
+.stat b{font-size:clamp(25px,2.6vw,35px);line-height:1.5;font-weight:650;letter-spacing:-.03em}
+.stat b em{font-style:normal;color:var(--pine)}
+span.up{color:var(--pine);font-weight:650}
+span.down{color:var(--orange);font-weight:650}
+.callout{background:#e4efea;padding:13px 17px;border-left:3px solid var(--pine);margin-top:13px}
+section{margin-top:34px;scroll-margin-top:14px}
+.sectLine{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.num{color:var(--pine);font-size:16px;vertical-align:2px;margin-right:11px}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(278px,1fr);align-items:stretch;gap:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#image{background:#142830;aspect-ratio:16/9;display:flex;position:relative}
+#image svg{width:100%;height:100%;display:block;position:absolute;inset:0}
+#badge{position:absolute;top:12px;left:12px;border-radius:5px;background:#0a1b21c9;color:white;font:600 13px/1.4 ui-monospace,monospace;padding:6px 9px}
+#image .base{stroke:#121a1fb0;stroke-width:4.4;stroke-linejoin:round}
+#image .markline{stroke-width:2.25;stroke-linejoin:round}
+.controls{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:11px;padding:12px 16px 7px}
+.controls button{font:20px/1.25 system-ui;padding:2px 0}
+#seek{width:100%;margin:0}
+.layers{display:flex;align-items:center;justify-content:center;gap:16px;padding:6px 8px 14px;flex-wrap:wrap;font-size:13px}
+label{cursor:pointer}
+.layers input{margin:0 4px 0 0;vertical-align:-1px}
+.chip{display:inline-block;width:16px;height:0;border-bottom:3px solid;vertical-align:4px;margin-right:4px}
+.side{padding:23px 26px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:13px}
+#sceneTitle{font-size:21px;margin-top:5px}
+#sceneText{margin-top:6px;font-size:14px;line-height:1.65}
+.readouts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.readouts>div{border-top:2px solid;padding-top:7px}
+.readouts span{font-size:12px}
+.readouts strong{display:block;font-size:27px;line-height:1.3}
+#trace svg{width:100%;display:block;cursor:crosshair}
+#showCar{padding:0;color:var(--pine);font-size:13px;text-decoration:underline;text-underline-offset:3px;border:none;background:none}
+#tracks .focus td{background:#fff3d7}
+#tracks button{color:var(--pine);background:transparent;border:0;padding:0;text-decoration:underline}
+#tracks th{z-index:1}
+#errors{margin:0 0 12px}
+#errors[hidden]{display:none}
+.tracebottom{font-size:12px;display:flex;justify-content:space-between;color:var(--muted)}
+#sceneNote{font-size:13px;color:var(--muted)}
+.small{font-size:13px;color:var(--muted);margin:10px 0}
+.wrap{border:1px solid var(--line);border-radius:10px;overflow:auto;background:white}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:14px}
+th{font-size:13px;font-weight:600;background:#eef2ef;color:#345458}
+td,th{padding:10px 16px;border-bottom:1px solid #e1e8e7}
+tr:last-child td{border-bottom:none}
+td:first-child,th:first-child{text-align:left}
+tr.accent td{background:#e9f4ef;color:#00594f;font-weight:650}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tabs button{font-size:13px}
+.meter{display:inline-flex;height:7px;background:#e5eae8;border-radius:8px;width:70px;margin-right:10px;vertical-align:3px}
+.meter i{background:#528884;border-radius:8px}
+.accent i{background:var(--teal)}
+.block{margin-top:19px}
+#context{margin-top:14px;border-top:1px solid var(--line);padding:12px 0 0}
+#context summary{cursor:pointer;color:var(--pine);font-weight:650}
+#wideframe svg{display:block;width:100%;height:auto;border-radius:8px;background:var(--text)}
+#framecars{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+#framecars button{padding:4px 10px;font-size:14px}
+#carLayers{margin-top:10px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+#carLayers label{cursor:pointer}
+#carLayers input{accent-color:var(--pine)}
+#scores{max-height:348px}
+#scores th{position:sticky;top:0;z-index:1}
+#scores tbody tr{cursor:pointer}
+#scores tr:not(.accent):hover td{background:#f3f8f4}
+#scores button{border:0;background:transparent;color:var(--pine);text-decoration:underline;text-underline-offset:3px;padding:0}
+#tracks{max-height:352px}
+#tracks th{position:sticky;top:0}
+.gapnote{padding:14px 18px;background:var(--cream);font-size:14px;border-radius:8px}
+footer{font-size:13px;color:var(--muted);line-height:1.8;border-top:2px solid var(--text);margin-top:34px;padding-top:16px}
+footer p{max-width:none;margin:5px 0}
+@media(max-width:910px){
+ main{width:calc(100% - 40px)}.stats{grid-template-columns:repeat(2,1fr);row-gap:20px}
+ .stat:nth-child(3){border:0}.stage{grid-template-columns:1fr}.side{border-left:none;border-top:1px solid var(--line)}
+ .plotrow{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+ nav{display:none}.readouts{margin:0}.side{padding:18px}.stat{padding:0 19px}}
+@media(max-width:560px){
+ main{width:calc(100% - 26px);padding:18px 0 32px}.deck{margin-top:4px}h1{font-size:clamp(22px,6.9vw,28px);margin:18px 0 6px}h2{font-size:20px}
+ .toggle{width:100%}.toggle button{flex:1;white-space:nowrap;padding:7px 3px;font-size:14px}
+ .stat{padding:0 12px}.stat small{font-size:12px}.stat b{font-size:23px}
+ .stats{padding:15px 0}.sub{font-size:13px}.plotrow{grid-template-columns:1fr;gap:10px}
+ .layers{gap:11px}.chip{width:12px}.side{padding:15px}.meter{display:none}
+ th,td{padding:9px 12px}section{margin-top:26px}.num{font-size:14px}select{max-width:100%}
+ #sample{width:100%}.callout{font-size:14px;padding:11px 13px}
+ #badge{font-size:11px;top:7px;left:7px}.readouts strong{font-size:25px}}
+@media print{body{background:white;font-size:11pt}main{width:100%;padding:0}section{break-inside:avoid}nav,.controls,.toggle{display:none}.stage{display:block}#trace{max-width:300px}#scores,#tracks{max-height:none}}
+</style>
+</head>
+<body><main>
+<header><span>计算机视觉与人工智能基础　 /　实验四</span>
+<nav><a href="#cases">画面对照</a><a href="#methods">五种方案</a><a href="#group">分组结果</a><a href="#individual">逐车复核</a></nav></header>
+<div class="deck"><div><h1>能在车流中跟住同一辆车吗？</h1><p class="sub" id="lead"></p></div>
+<div class="toggle" aria-label="评测场景"><button id="u" type="button">路侧镜头</button><button id="k" type="button">车载镜头</button></div></div>
+<div id="stats" class="stats" aria-live="polite"></div>
+<div id="summary" class="callout"></div>
+<section id="cases">
+<div class="sectLine"><h2><span class="num">01</span>逐帧对照</h2><select id="sample" aria-label="对照样例"></select></div>
+<div class="stage">
+<div>
+<div id="image"></div>
+<div class="controls"><button type="button" id="prev" aria-label="上一张样例">‹</button><input type="range" id="seek" min="0" value="0" aria-label="样例帧"><button type="button" id="next" aria-label="下一张样例">›</button></div>
+<div class="layers"><label><input type="checkbox" checked id="ref"><i class="chip" style="border-color:#d1a20b"></i>数据集标注</label>
+<label><input type="checkbox" checked id="old"><i class="chip" style="border-color:#d35832;border-bottom-style:dashed"></i>透视预测</label>
+<label><input type="checkbox" checked id="new"><i class="chip" style="border-color:#069c9e"></i>融合跟踪</label></div>
+</div>
+<div class="side"><div><div class="mark" id="sceneTag"></div><h3 id="sceneTitle"></h3><p id="sceneText"></p></div>
+<div class="plotrow"><div class="readouts"><div style="color:#a43e1f"><span>透视预测 · IoU</span><strong id="a"></strong></div><div style="color:#046d61"><span>融合跟踪 · IoU</span><strong id="b"></strong></div></div>
+<div id="trace"></div></div><div id="sceneNote"></div><div><button id="showCar">查看这辆车的完整评分 ↓</button></div></div>
+</div>
+<p class="small">拖动滑块或点击曲线，查看最接近的样例帧。画面随标注车辆裁剪，部分预测会落在裁剪区外。曲线涵盖该轨迹所有有标注的时刻，提示帧只展示，不参与评分。样例用于解释现象，汇总包含全部符合条件的目标。</p>
+<details id="context">
+<summary id="contextTitle">展开同帧车辆</summary>
+<div id="carLayers"><span>全景叠加</span>
+<label><input type="checkbox" id="allRef" checked> 黄色标注</label>
+<label><input type="checkbox" id="allOld"> 橙色透视预测</label>
+<label><input type="checkbox" id="allNew" checked> 青色融合预测</label></div>
+<div id="framecars"></div>
+<div id="wideframe"></div>
+<p class="small" id="carHint"></p>
+<p class="small">这里固定显示样例的关键帧。只列出已提示、且此刻有标注的目标。各车独立运行后按相同帧号叠加，未做跨车统一指派。点击车号可单独核对。缩放画面只用于展示，表内分数按原始分辨率计算。</p>
+</details>
+</section>
+<section id="methods">
+<div class="sectLine"><h2><span class="num">02</span>同一首框，五种跟踪方法</h2><span class="sub" id="unit"></span></div>
+<div id="comparison" class="wrap"></div>
+<p id="methodNote" class="small"></p><div class="gapnote" id="stability"></div>
+</section>
+<section id="group">
+<div class="sectLine"><h2 id="groupTitle"></h2><div class="tabs" id="tolBtns"><span>首次越线允许偏差</span>
+<button data-t="0">同帧</button><button data-t="3">±3 帧</button><button data-t="5">±5 帧</button></div></div>
+<div class="wrap" id="byGroup"></div><p id="groupNote" class="small"></p>
+<div class="gapnote" id="errors"></div>
+<div id="secondary" class="wrap block"></div><p id="secondNote" class="small"></p>
+</section>
+<section id="individual">
+<div class="sectLine"><h2><span class="num">04</span>从视频查到每一辆车</h2>
+<div class="flex"><select id="weather" aria-label="天气筛选"></select>
+<select id="sort" aria-label="视频排列"><option value="key">原视频编号</option><option value="loss">改善最少在前</option><option value="win">改善最多在前</option><option value="fail">融合错跟最多在前</option></select></div></div>
+<div id="scores" class="wrap"></div>
+<p class="small">选择视频编号查看该片段的全部评测车辆。带下划线的车号可跳到对应样例。筛选和排序只影响本节。</p>
+<div class="sectLine block"><h3 id="tableTitle"></h3><label class="sub"><input type="checkbox" id="hard"> 只看融合方法持续错跟、IoU 低于 0.5 或报警出错的车辆</label></div>
+<div id="tracks" class="wrap"></div>
+<p id="trackNote" class="small"></p>
+</section>
+<footer>
+<p><strong>复核范围</strong>　每辆车第一次满足宽高至少 24 像素和四边余量至少 2 像素时，用参考框初始化一次。每辆车独立运行。只评估有后来标注的轨迹。首帧不计分，跟丢后没有输出的有标注帧记零。各片段可能来自相同地点。</p>
+<p><strong>数据与代码</strong>　路侧画面来自 UA-DETRAC，车载画面与实例标注来自 KITTI / KITTI-MOTS，均用于课程分析。本页内嵌结果，可断网查看。<a href="https://github.com/Hyatzy/szu-computer-vision/tree/main/labs/lab04" target="_blank" rel="noopener">实验工程与数据来源</a> · <a href="https://github.com/Hyatzy/szu-computer-vision/blob/main/reports/04-mobilesam.pdf" target="_blank" rel="noopener">公开报告</a></p>
+</footer>
+</main>
+<script>
+'use strict';
+const D=/*DATA*/;
+const $=id=>document.getElementById(id),set=(id,html)=>$(id).innerHTML=html,txt=(id,t)=>$(id).textContent=t;
+const name={perspective:'原透视预测',flow:'只用光流传播',refresh:'光流 + 每 7 帧重分割',no_detector:'自适应分割',identity:'自适应分割 + 检测框'};
+const weather={sunny:'晴天',cloudy:'阴天',night:'夜间',rainy:'雨天',unknown:'未注明'};
+const number=x=>x==null?'—':x.toLocaleString('zh-CN'),n=x=>x==null?'—':x.toFixed(3);
+const signed=x=>x==null?'—':(x>0?'+':'')+x.toFixed(3),pct=x=>x==null?'—':(x*100).toFixed(1)+'%';
+const delta=x=>'<span class="'+(x>=0?'up':'down')+'">'+signed(x)+'</span>';
+const metric=(a,b,c)=>'<div class="stat"><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>';
+const table=(columns,body)=>'<table><thead><tr>'+columns.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table>';
+const row=(cells,accent=false,attr='')=>'<tr class="'+(accent?'accent':'')+'" '+attr+'>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+const label=s=>s.startsWith('detrac')?s.slice(s.indexOf('MVI_')):'KITTI '+s;
+const option=(value,title)=>'<option value="'+value+'">'+title+'</option>';
+let side='U',severity=3,current=null,idx=0,sampleList=[],selected=null;
+const matches=x=>x.seq[0]===side,byData=x=>x.dataset[0]===side;
+const forMethod=(list,key)=>list.find(x=>x.method===key);
+const stat=(group,id)=>forMethod(D[group].filter(byData),id);
+const meta=new Map(D.alignment.map(x=>[x.seq,x]));
+const old=new Map(D.videos.filter(x=>x.method==='perspective').map(x=>[x.seq,x]));
+const latest=D.videos.filter(x=>x.method==='identity');
+const lookup=new Map(D.tracks.map(x=>[x.seq+'-'+x.vehicle,x]));
+
+function alarmStats(list){
+ const a={tp:0,early:0,late:0,falseStart:0,miss:0,quiet:0,weak:0,wrong:0};
+ for(const x of list){
+  if(!x.line_eligible)continue;
+  const v=x.new[1];
+  if(x.gt==null){if(v==null)a.quiet++;else a.falseStart++;}
+  else if(v==null)a.miss++;
+  else if(v<x.gt-severity)a.early++;
+  else if(v>x.gt+severity)a.late++;
+  else {a.tp++;if(x.new[0]<.5)a.weak++;if(x.new[2])a.wrong++;}
+ }
+ a.fp=a.falseStart+a.early+a.late;
+ a.fn=a.miss+a.early+a.late;
+ const den=2*a.tp+a.fp+a.fn;
+ a.f1=den?2*a.tp/den:null;
+ return a;
+}
+const lineFor=key=>D.lines.find(x=>x.tolerance===severity&&x.method===key);
+function headline(){
+ const a=stat('summary','perspective'),b=stat('summary','identity'),v=stat('paired','identity'),u=side==='U';
+ const line=u?lineFor('identity'):null;
+ const split=D.split==='held'?'保留组':'开发组';
+ txt('lead',split+' · '+(u?'UA-DETRAC 路侧视频，评价外接框与中心越线。':'KITTI-MOTS 车载视频，评价可见车身像素。'));
+ $('u').setAttribute('aria-pressed',String(u));$('k').setAttribute('aria-pressed',String(!u));
+ set('stats',metric('有后续标注的车辆',number(b.tracks)+' 条轨迹',number(b.active)+' 段可评分视频，共 '+b.videos+' 段')+
+ metric(u?'每车平均框 IoU':'每车平均掩膜 IoU','<em>'+n(b.track_iou)+'</em>','原透视预测 '+n(a.track_iou)+'　'+delta(b.track_iou-a.track_iou))+
+ (u?metric('首次越线 F1 · '+(severity?'±'+severity+' 帧':'同帧'),n(line.f1),'命中 '+line.tp+' · 误报 '+line.fp+' · 漏报 '+line.fn):
+ metric('逐帧 IoU ≥ 0.5',pct(b.success50),'原透视预测 '+pct(a.success50)))+
+ metric('连续错跟 ≥ 3 帧',a.sustained+' → '+b.sustained+' 条','融合跟踪占 '+pct(b.sustained/b.tracks)));
+ set('summary','逐视频比较，融合方法在 <strong>'+v.wins+' 段</strong>提高，'+v.losses+' 段下降，'+v.ties+' 段持平。按视频配对重抽 5,000 次，每车平均 IoU 变化的 95% 区间为 ['+signed(v.track_lo)+'，'+signed(v.track_hi)+']。');
+ txt('unit',number(b.scored)+' 个车辆评分时刻 / 方法');
+ const chart=x=>'<span class="meter"><i style="width:'+(100*x)+'%"></i></span>'+n(x);
+ set('comparison',table(['方法','每车 IoU','每段视频 IoU','高重叠帧 IoU','持续错跟','分割调用'].concat(u?['越线 F1 · '+(severity?'±'+severity:'同帧')]:[]),
+ D.summary.filter(byData).map(x=>row([name[x.method],chart(x.track_iou),n(x.video_iou),n(x.high_iou),x.sustained+' 条',number(x.calls)].concat(u?[n(lineFor(x.method).f1)]:[]),x.method==='identity'))));
+ txt('methodNote','高重叠指其他车辆中至少一个框覆盖本车框面积的 25% 或以上。分割调用含首帧和未被接受的重分割。融合跟踪还逐帧运行独立车辆检测。缓存会影响耗时，调用数不能换算为实时帧率。');
+ const late= b.late_n ? '第 31 帧起 '+n(b.late_iou)+'。':'没有第 31 帧以后的标注。';
+ txt('stability','融合跟踪逐帧平均 IoU 随时间变化，提示后前 10 帧 '+n(b.early_iou)+'，第 11 至 30 帧 '+n(b.middle_iou)+'，'+late+'各时段可见的车辆会变化。另取至少有 30 个后续标注的 '+b.long_n+' 条轨迹，每车均值为 '+n(b.long_iou)+'。');
+}
+
+let focusCar=null;
+function drawWide(){
+ const full=current.overview, list=full.vehicles;
+ const filtered=list.filter(x=>focusCar==null||focusCar===x.id);
+ let display='<svg role="img" aria-label="同帧车辆全景" viewBox="0 0 '+full.w+' '+full.h+'"><image href="data:image/jpeg;base64,'+full.img+'" width="'+full.w+'" height="'+full.h+'"/>';
+ if(side==='U')display+='<path d="M0 270H'+full.w+'" stroke="#fff" stroke-width="1.5" stroke-dasharray="12 7"/>';
+ for(const v of filtered){
+  for(const [i,key,col] of [[0,'allRef','#ffe655'],[1,'allOld','#ff754f'],[2,'allNew','#0af7ee']]){
+   if(!$(key).checked)continue;
+   const path=v.curves[i].map(c=>'M'+c.map(coord=>coord.join(' ')).join('L')+'Z').join(' ');
+   if(!path)continue;
+   display+='<path d="'+path+'" stroke="#132426" stroke-width="3.6" fill="none" opacity=".7"/><path d="'+path+'" stroke="'+col+'" stroke-width="2.25" fill="none" '+(i===1?'stroke-dasharray="6 5"':'')+'/>';
+  }
+ }
+ if($('allRef').checked)for(const v of filtered){
+  const [x,y]=v.box;
+  const left=Math.min(full.w-52,Math.max(1,x)),top=y>22?y-5:y+19;
+  display+='<text x="'+left+'" y="'+top+'" font-size="17" font-weight="700" fill="#fff9c4" stroke="#142b30" stroke-width="4" paint-order="stroke">'+v.id+'</text>';
+ }
+ set('wideframe',display+'</svg>');
+ for(const btn of $('framecars').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.id===(focusCar==null?'all':String(focusCar))));
+ if(focusCar==null){
+  const counted=list.filter(a=>!a.seed),ok=counted.filter(v=>v.scores[1]>=.5).length;
+  txt('carHint','第 '+current.focus+' 帧有 '+list.length+' 辆入选车辆，其中 '+(list.length-counted.length)+' 辆处于提示帧。其余 '+counted.length+' 辆中，融合方法有 '+ok+' 辆 IoU 达到 0.5。');
+ }else{
+  const a=filtered[0];
+  txt('carHint','第 '+current.focus+' 帧 · 车辆 '+a.id+'　透视预测 '+n(a.scores[0])+'　融合跟踪 '+n(a.scores[1])+(a.seed?'　提示帧不计分。':''));
+ }
+}
+function selectCase(i){
+ current=sampleList[i];
+ const c=current,s=c.photos;
+ idx=s.findIndex(z=>z.frame===c.focus);if(idx<0)idx=0;
+ $('seek').max=s.length-1;
+ txt('sceneTag',label(meta.get(c.seq).source)+' · 车辆 '+c.vehicle);
+ txt('sceneTitle',c.title);txt('sceneText',c.description);
+ focusCar=null;
+ txt('contextTitle','查看第 '+c.focus+' 帧全景 · 同时有 '+c.overview.vehicles.length+' 辆入选车辆');
+ set('framecars','<button type="button" data-id="all">全部</button>'+c.overview.vehicles.map(v=>'<button type="button" data-id="'+v.id+'">'+v.id+' 号车</button>').join(''));
+ drawWide();
+ paint();
+}
+function paint(){
+ const s=current.photos[idx],u=side==='U';
+ $('prev').disabled=idx===0;$('next').disabled=idx===current.photos.length-1;$('seek').value=idx;
+ let layers='<image href="data:image/jpeg;base64,'+s.photo+'" width="704" height="396" preserveAspectRatio="none"/>';
+ if(u&&s.line>=0&&s.line<396)layers+='<path d="M0 '+s.line+'H704" stroke="#fff" stroke-width="1.8" stroke-dasharray="12,6"/>';
+ const names=['ref','old','new'],color=['#ffe655','#ff754f','#0af7ee'];
+ for(const group of [0,1,2]){
+  if(!$(names[group]).checked)continue;
+  const d=s.curves[group].map(path=>'M'+path.map(v=>v.join(' ')).join('L')+'Z').join(' ');
+  if(!d)continue;
+  layers+='<path class="base" fill="none" d="'+d+'"/><path class="markline" fill="none" stroke="'+color[group]+'" '+(group===1?'stroke-dasharray="8 5"':'')+' d="'+d+'"/>';
+ }
+ set('image','<svg role="img" aria-label="样例车身及真实标注，原视频第 '+s.frame+' 帧" viewBox="0 0 704 396">'+layers+'</svg><div id="badge">帧 '+s.frame+'　·　'+(idx+1)+' / '+current.photos.length+'</div>');
+ txt('a',n(s.old));txt('b',n(s.new));
+ const chart=current.trace,min=chart[0][0],max=chart[chart.length-1][0];
+ const X=x=>12+318*(x-min)/Math.max(max-min,1),Y=y=>9+77*(1-y);
+ const line=(j,color,dash)=>{
+ let prev=null,curve='';
+ for(const t of chart){
+  curve+=(prev===t[0]-1?'L':'M')+X(t[0]).toFixed(2)+' '+Y(t[j]).toFixed(2);
+  prev=t[0];
+ }
+ return '<path stroke="'+color+'" stroke-width="2.3" '+dash+' fill="none" d="'+curve+'"/>';
+ };
+ let graph='<svg class="trace" viewBox="0 0 344 100" role="img" aria-label="两种方法的逐帧 IoU">';
+ for(const v of [0,.5,1])graph+='<path d="M12 '+Y(v)+'H330" stroke="#cddcda" stroke-width="1" stroke-dasharray="3 3"/>';
+ graph+=line(1,'#bc5035','stroke-dasharray="5 3"')+line(2,'#00807b','');
+ graph+='<path d="M'+X(s.frame)+' 5V91" stroke="#18393c" stroke-width="1"/>';
+ for(const [v,c]of[[s.old,'#bc5035'],[s.new,'#00807b']])graph+='<circle cx="'+X(s.frame)+'" cy="'+Y(v)+'" r="4" fill="'+c+'" stroke="#fff"/>';
+ set('trace',graph+'</svg><div class="tracebottom"><span>帧 '+min+'</span><span>重合度 0–1</span><span>帧 '+max+'</span></div>');
+ const r=lookup.get(current.seq+'-'+current.vehicle);
+ let note='整条轨迹均值 '+n(r.old[0])+' → '+n(r.new[0])+'。';
+ if(s.frame===min)note+='这是提示帧。';
+ else if(s.rival!=null)note+='这一帧更接近车辆 '+s.rival+'。';
+ if(u)note+=r.line_eligible?'白虚线表示中线。标注'+(r.gt==null?'未越线。':'第 '+r.gt+' 帧越线。')+'融合方法'+(r.new[1]==null?'未报警。':'在第 '+r.new[1]+' 帧报警。'):'提示框中心距线不足 5 像素，本车不评越线。';
+ else note+='曲线中断表示该段没有参考标注。';
+ txt('sceneNote',note);
+}
+function sections(){
+ const u=side==='U';
+ set('groupTitle','<span class="num">03</span>'+(u?'越线判断与天气':'可见面积与遮挡恢复'));
+ $('tolBtns').style.display=u?'flex':'none';
+ $('errors').hidden=!u;
+ if(u){
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===severity)));
+  const records=D.lines.filter(x=>x.tolerance===severity);
+  set('byGroup',table(['判断方法','命中','误报','漏报','精确率','召回率','F1'],records.map(x=>row([name[x.method],x.tp,x.fp,x.fn,pct(x.precision),pct(x.recall),n(x.f1)],x.method==='identity'))));
+  txt('groupNote','用框中心判断首次跨过画面中线 y = 270 的时刻。起点距线少于 5 像素的目标不评越线。当前容差为 '+severity+' 帧，约 '+(severity/25).toFixed(2)+' 秒。太早或太晚的报警同时记一次误报和一次漏报。');
+  const a=alarmStats(D.tracks.filter(matches));
+  const ref=lineFor('identity');
+  if(a.tp!==ref.tp||a.fp!==ref.fp||a.fn!==ref.fn)throw Error('报警类别与汇总表不一致');
+  set('errors','<strong>融合跟踪的报警去向</strong>　实际越线的 '+(a.tp+a.fn)+' 条中，'+a.tp+' 条在时窗内，'+a.early+' 条提前超窗，'+a.late+' 条延后超窗，'+a.miss+' 条没有报警。其余 '+(a.quiet+a.falseStart)+' 条未越线，出现 '+a.falseStart+' 次误报。<br><strong>命中后再看整条轨迹</strong>　'+a.tp+' 条准时报警的轨迹中，'+a.weak+' 条平均框 IoU 低于 0.5，'+a.wrong+' 条出现持续错跟。两类可重叠。');
+  set('secondary',table(['天气','片段','轨迹','原方案 IoU','融合 IoU','融合 F1 · '+(severity?'±'+severity+' 帧':'同帧'),'融合持续错跟'],D.weather.filter(x=>x.method==='identity').map(x=>{
+   let b=D.weather.find(y=>y.method==='perspective'&&y.weather===x.weather);
+   return row([weather[x.weather]||x.weather,x.videos,x.tracks,n(b.track_iou),n(x.track_iou),n(alarmStats(D.tracks.filter(t=>t.seq[0]==='U'&&meta.get(t.seq).weather===x.weather)).f1),x.sustained]);
+  })));
+  txt('secondNote','天气来自 UA-DETRAC 的 XML。不同天气下的道路、车流和机位也可能不同，不能把分差单独归因于光照。');
+ }else{
+  const titles={'0':'完全可见','1':'部分遮挡','2':'大部遮挡','3':'遮挡未知',missing:'原标签未对齐'};
+  const list=D.occlusion.filter(x=>x.dataset==='K'&&x.method==='identity');
+  set('byGroup',table(['原跟踪标注','观测数','覆盖轨迹','原方案 IoU','融合 IoU','融合 IoU ≥ 0.5'],list.map(x=>{
+   let b=D.occlusion.find(y=>y.method==='perspective'&&y.group===x.group&&y.dataset==='K');
+   return row([titles[x.group],number(x.frames),x.tracks,n(b.frame_iou),n(x.frame_iou),pct(x.success50)]);
+  })));
+  txt('groupNote','按观测帧汇总，同一辆车可以出现在多个状态中。KITTI-MOTS 用逐像素实例标注评分。遮挡等级单独从 KITTI Tracking 对齐。');
+  set('secondary',table(['连续遮挡后重新可见','事件数','涉及车辆','返回首帧 IoU','首帧 ≥ 0.5','完整 5 帧内成功 / 可评'],D.clear_summary.map(x=>row([name[x.method],x.events,x.tracks,n(x.first_iou),x.first_ok,x.complete5_ok+' / '+x.complete5],x.method==='identity'))));
+  txt('secondNote','事件须有至少 3 个连续原始帧标记为部分或大部遮挡，紧接着恢复可见。末列只在返回后有连续五帧标注的机会中统计，任一帧 IoU ≥ 0.5 记为成功。');
+ }
+}
+function videoTable(){
+ const u=side==='U';
+ const scores=latest.filter(matches).filter(x=>!$('weather').value||meta.get(x.seq).weather===$('weather').value);
+ const change=x=>x.track_iou-old.get(x.seq).track_iou;
+ const sorter={key:(a,b)=>a.source.localeCompare(b.source,undefined,{numeric:true}),loss:(a,b)=>change(a)-change(b),win:(a,b)=>change(b)-change(a),fail:(a,b)=>b.sustained-a.sustained};
+ scores.sort(sorter[$('sort').value]);
+ if(!scores.some(x=>x.seq===selected))selected=scores[0]?.seq;
+ set('scores',table(['原视频'].concat(u?['天气']:[]).concat(['车辆','评分时刻','原方案 IoU','融合 IoU','变化','融合持续错跟']).concat(u?['命中 / 误 / 漏']:[]),scores.map(x=>{
+  const a=old.get(x.seq),g=u?alarmStats(D.tracks.filter(t=>t.seq===x.seq)):null;
+  return row(['<button type="button" data-video="'+x.seq+'">'+label(x.source)+'</button>'].concat(u?[weather[meta.get(x.seq).weather]||'—']:[])
+   .concat([x.tracks,number(x.scored),n(a.track_iou),n(x.track_iou),x.tracks?delta(change(x)):'—',x.sustained])
+   .concat(u?[g.tp+' / '+g.fp+' / '+g.fn]:[]),selected===x.seq,'data-row="'+x.seq+'"');
+ })));
+ trackTable();
+}
+function trackTable(){
+ const u=side==='U';
+ if(selected==null){txt('tableTitle','本筛选下没有片段');set('tracks','');return;}
+ let items=D.tracks.filter(x=>x.seq===selected);
+ const lineError=x=>u&&x.line_eligible&&(x.gt!=null||x.new[1]!=null)&&(x.gt==null||x.new[1]==null||Math.abs(x.gt-x.new[1])>severity);
+ const alarm=(x,a)=>x.line_eligible?(a==null?'未越线':a):'跳过';
+ const all=items.length;
+ const car=x=>{
+  const i=sampleList.findIndex(s=>s.seq===x.seq&&s.vehicle===x.vehicle);
+  return i<0?x.vehicle:'<button type="button" data-car="'+i+'">'+x.vehicle+'</button>';
+ };
+ if($('hard').checked)items=items.filter(x=>x.new[2]||x.new[0]<.5||lineError(x));
+ items.sort((a,b)=>a.new[0]-b.new[0]||a.vehicle-b.vehicle);
+ txt('tableTitle',label(meta.get(selected).source)+'　'+items.length+' / '+all+' 条轨迹');
+ set('tracks',items.length?table(['车号','提示帧–末帧','评分帧','原方案 IoU','融合 IoU','变化','持续错跟'].concat(u?['标注越线','融合越线']:['无输出帧']),
+ items.map(x=>row([car(x),x.start+'–'+x.end,x.n,n(x.old[0]),n(x.new[0]),delta(x.new[0]-x.old[0]),x.new[2]?'<span class="down">有</span>':'无'].concat(u?[alarm(x,x.gt),lineError(x)?'<span class="down">'+alarm(x,x.new[1])+'</span>':alarm(x,x.new[1])]:[x.new[3]]),false,'data-tid="'+x.vehicle+'"'))):'<div style="padding:16px">没有符合当前筛选条件的轨迹。</div>');
+ $('tracks').scrollTop=0;
+ txt('trackNote','车辆按融合得分从低到高排列。其他车辆的 IoU 高于本车且大于 0.5，连续至少 3 个原始帧，记作持续错跟。'+(u?'报警筛选采用'+(severity?' ±'+severity+' 帧':'同帧')+'，可在第 03 节更改。':'每个目标最多观察 100 帧。'));
+}
+function show(s){
+ side=s;selected=null;
+ headline();
+ sampleList=D.samples.filter(matches);
+ set('sample',sampleList.map((z,i)=>option(i,label(meta.get(z.seq).source)+' · '+z.title)).join(''));
+ $('cases').hidden=sampleList.length===0;
+ if(sampleList.length)selectCase(0);
+ $('weather').style.display=side==='U'?'inline-block':'none';
+ set('weather',option('','全部天气')+Array.from(new Set(D.alignment.filter(matches).map(x=>x.weather))).filter(Boolean).map(x=>option(x,weather[x]||x)).join(''));
+ $('hard').checked=false;
+ sections();videoTable();$('scores').scrollTop=0;
+}
+$('u').onclick=()=>show('U');$('k').onclick=()=>show('K');
+$('sample').onchange=()=>selectCase(+$('sample').value);
+$('seek').oninput=e=>{idx=+e.target.value;paint();};
+$('prev').onclick=()=>{if(idx>0){idx--;paint();}};
+$('next').onclick=()=>{if(idx<current.photos.length-1){idx++;paint();}};
+for(const id of ['ref','old','new'])$(id).onchange=paint;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{severity=+b.dataset.t;headline();sections();videoTable();});
+$('sort').onchange=$('weather').onchange=()=>{videoTable();$('scores').scrollTop=0;};
+$('hard').onchange=trackTable;
+$('scores').onclick=e=>{
+ let r=e.target.closest('[data-row]');if(!r)return;selected=r.dataset.row;
+ for(const t of $('scores').querySelectorAll('[data-row]'))t.classList.toggle('accent',t.dataset.row===selected);
+ trackTable();
+};
+$('framecars').onclick=e=>{
+ const b=e.target.closest('button[data-id]');if(!b)return;
+ focusCar=b.dataset.id==='all'?null:+b.dataset.id;
+ drawWide();
+};
+for(const id of ['allRef','allOld','allNew'])$(id).onchange=drawWide;
+$('trace').onclick=e=>{
+ const svg=$('trace').querySelector('svg');
+ const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ const list=current.photos,frame=list[0].frame+(point.x-12)/318*(list.at(-1).frame-list[0].frame);
+ idx=list.reduce((hit,x,i)=>Math.abs(x.frame-frame)<Math.abs(list[hit].frame-frame)?i:hit,0);
+ paint();
+};
+$('showCar').onclick=()=>{
+ $('weather').value='';$('hard').checked=false;selected=current.seq;
+ videoTable();
+ const line=$('tracks').querySelector('[data-tid="'+current.vehicle+'"]');
+ if(line){line.classList.add('focus');line.scrollIntoView({block:'center'});}
+};
+$('tracks').onclick=e=>{
+ const v=e.target.closest('button[data-car]');if(!v)return;
+ $('sample').value=v.dataset.car;selectCase(+v.dataset.car);
+ $('cases').scrollIntoView({block:'start'});
+};
+show('U');
+</script>
+</body></html>

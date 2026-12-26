@@ -1,8 +1,80 @@
 # 实验四　MobileSAM 车辆跟踪与越线
 
-[完整工程 ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/labs-v3.0/lab04.zip) · [实验报告 PDF](https://github.com/Hyatzy/szu-computer-vision/blob/main/reports/04-mobilesam.pdf) · [全部实验](https://github.com/Hyatzy/szu-computer-vision/tree/main/labs)
+[报告 PDF](https://github.com/Hyatzy/szu-computer-vision/blob/main/reports/04-mobilesam.pdf) · [下载离线复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html) · [完整工程 ZIP](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04.zip) · [复现与数据来源](reproduction.md) · [全部实验](https://github.com/Hyatzy/szu-computer-vision/tree/main/labs)
 
-## 遮挡结束，跟踪器还认得那辆车吗？
+## 车流里，跟住的还是最初指定的那辆车吗？
+
+先在 17 段视频上选方案，再用 56 段保留视频的 **1,013 条轨迹** 检验。每辆车在第一次满足大小和边界条件时给一个提示框，中途不补框。路侧平均框 IoU 从 0.256 提至 0.800，车载可见车身的掩膜 IoU 从 0.202 提至 0.674。允许前后 3 帧时，越线 F1 从 0.365 提至 0.942。
+
+![两车交会时的越线和公交车遮挡后的错跟](outputs/real/figures/road.png)
+
+UA-DETRAC 路侧相机。黄色是参考框，橙色虚线是原透视预测，青色是融合预测。上排的 2 号车在第 19 帧越线，融合方法同帧报警。下排的 100 号车被公交车挡住后，融合预测转向了附近的 105 号车，第 141 帧与原车已没有交集。图片是事后选出的局部，表格使用所有可评分轨迹。
+
+### 同一首框，五种跟踪方法
+
+| 方法 | 路侧框 IoU | 车载掩膜 IoU | 路侧持续错跟 | 车载持续错跟 | 越线 F1，±3 帧 | 两组分割调用合计 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 原透视预测 | 0.256 | 0.202 | 204 | 13 | 0.365 | 5,922 |
+| 首帧分割与光流 | 0.679 | 0.459 | 6 | 4 | 0.911 | 1,013 |
+| 每 7 帧重分割 | 0.767 | 0.546 | 12 | 7 | 0.934 | 8,815 |
+| 自适应重分割 | 0.776 | 0.587 | 13 | 1 | 0.920 | 15,121 |
+| 自适应重分割与车辆检测 | 0.800 | 0.674 | 22 | 1 | 0.942 | 14,912 |
+
+- 路侧 47 段、872 条轨迹、53,373 个后续评分时刻。车载 9 段、141 条轨迹、5,071 个后续评分时刻。先求每辆车的平均 IoU，再对车辆等权平均。路侧度量框，车载度量可见车身像素。提示帧不计入均值，没有输出的有效标注帧计零。
+- 同一轨迹连续至少 3 帧更贴近其他车辆，且与其他车辆的 IoU 大于 0.5，计一次持续错跟。无输出不会计成错跟。评测考查给定首框后的身份保持和位置预测，未评估自动发现新车。
+- 在原光流方案上加入首步相机运动、模板匹配、静止保护和自适应重分割。融合版再根据中心偏差、尺度、重叠与置信度筛选 YOLO26n 候选。分割调用包含首帧和被拒绝的重分割。融合版还需要检测计算，未将缓存运行的耗时当成实时速度。
+
+![按视频比较两种方法](outputs/real/figures/paired.png)
+
+逐段比较，路侧有 47 段提高、0 段下降、0 段持平。车载有 8 段提高、1 段下降、0 段持平。以视频为单位配对重抽 5,000 次，每车平均 IoU 变化的 95% 区间分别为 [+0.479, +0.601] 和 [+0.324, +0.560]。同一机位可拍摄多段视频，区间只描述本批视频内的波动。
+
+**单独看检测框的贡献。** 在光流、模板和自适应更新都相同的条件下，增加检测候选后，路侧平均框 IoU 从 0.776 升到 0.800。对照[同一车辆的变化](outputs/real/vehicle_pairs.csv)，365 条提升，466 条下降，41 条相同。逐车变化的中位数为 −0.003。持续错跟中有 8 条得到纠正，另有 17 条此前未持续错跟的轨迹出现错跟。直接比较完整融合方案与旧透视方法时，提升还包含其他运动估计改进。
+
+[方案与边界](protocol.md) · [开发阶段](outputs/real/development/full_summary.csv) · [逐车结果](outputs/real/tracks.csv) · [逐视频结果](outputs/real/videos.csv) · [按组汇总](outputs/real/summary.csv) · [配对差值](outputs/real/paired.csv)
+
+### 首次越线与参考相差几帧？
+
+固定画面中线为 y = 270。起点距线不足 5 像素的 20 条轨迹不参加这一项。剩余 852 条中有 379 条实际越线。25 帧/秒下，3 帧相当于 0.12 秒。超窗报警同时计一次误报和一次漏报。
+
+| 容差 | 原方法 F1 | 融合命中 | 误报 | 漏报 | 精确率 | 召回率 | 融合 F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 同帧 | 0.234 | 234 | 130 | 145 | 0.643 | 0.617 | 0.630 |
+| ±3 帧 | 0.365 | 350 | 14 | 29 | 0.962 | 0.923 | 0.942 |
+| ±5 帧 | 0.373 | 355 | 9 | 24 | 0.975 | 0.937 | 0.956 |
+
+在主容差下，融合跟踪有 3 次提前超窗，5 次延后超窗，21 次实际越线却未报警。473 条未越线轨迹中有 6 条误报。
+
+**准时报警也可能跟丢。** 在第 51 帧，夜间片段 MVI_40992 的 3 号车与融合预测同时越线。到第 75 帧，车已从立柱背后驶出，预测框仍留在柱边。这辆车的平均框 IoU 只有 0.238。补充查看所有 350 条按时报警的轨迹，其中 17 条整段均值低于 0.5，5 条曾持续错跟。两类可能相交。
+
+[首报帧号](outputs/real/crossings.csv) · [三种容差](outputs/real/lines.csv) · [误差来源](outputs/real/alarm_errors.csv) · [按天气分组](outputs/real/weather.csv)
+
+### 遮挡后能否找回原车？
+
+![车载可见车身的预测与标注](outputs/real/figures/onboard.png)
+
+KITTI-MOTS 车载画面。黄线标出可见车身，另两条线的颜色与路侧图相同。可见程度来自原 KITTI 跟踪标注。按同一序列、帧和编号匹配后核对位置。连续至少 3 帧部分或大部遮挡，下一帧完全可见，构成一次恢复机会。共 74 次，涉及 67 条轨迹。以重新可见第一帧的 IoU ≥ 0.5 为准，原方法成功 12 次，融合版成功 50 次。完整观察到五帧的 66 次中，融合版有 47 次至少一帧达到 0.5。
+
+在车载序列 0016 中，融合方案的四车均值为 0.311，低于原方法的 0.470。行人横穿时，1002 号车的预测向右偏离。从第 45 帧到第 99 帧的 55 个有标注时刻都没有输出，全部记零。离线复核页可直接切到这辆车。
+
+[遮挡等级](outputs/real/occlusion.csv) · [恢复事件明细](outputs/real/clear_events.csv) · [几何重叠与标注中断](outputs/real/recoveries.csv) · [像素复核](outputs/real/mask_check.csv)
+
+### 课堂原片为什么保留透视预测？
+
+![中央遮挡下三种预测的质心纵坐标](outputs/real/figures/course_center.png)
+
+课堂原片中，两种方法都在第 204 帧报警。融合版的八帧平均轮廓 IoU 为 0.880，原透视方案为 0.872。融合版需调用分割模型 22 次，透视方案只需 11 次。中央遮挡时融合版没有越线，临时采用透视分支后于第 205 帧报警。确定切换规则后，在同一辆车上追加 12 组模拟遮挡。融合版 4 组未报警，透视方案和切换方案都在第 204 或 205 帧报警。透视方案的平均 IoU 也更高，计算量更低。这些模拟试验使用同一组 AI 辅助描绘的轮廓，不参与两套外测的统计。
+
+[切换规则](course_test.md) · [原片与原有九组](outputs/real/course/gate_summary.csv) · [新增十二组](outputs/real/course/stress/gate_summary.csv)
+
+下载[离线复核页](https://github.com/Hyatzy/szu-computer-vision/releases/download/lab04-v4.0/lab04-review.html)后在浏览器中打开。选取样例、展开关键帧多车全景、切换预测层、查看任一视频的逐车分数或调整越线容差。只检查表格时可直接运行以下命令。完整工程另含课堂原片、两份模型权重、检测候选和打包的车载预测掩膜。完整复跑外测需要另备[数据集原图和标注](reproduction.md)。
+
+```bash
+python src/traffic_metrics.py
+python src/traffic_conditions.py
+python src/traffic_audit.py
+```
+
+## 课堂实验的原始对照与透视预测
 
 ![棋盘格遮挡四行四列对照](outputs/robust/texture.png)
 
@@ -32,7 +104,7 @@
 
 ![未加遮挡的跟踪对照](outputs/adaptive/clean.png)
 
-## 复现
+## 复现课堂基础实验
 
 下载完整工程，解压进入 `lab04`。在 Python 3.12 独立环境运行。入口直接导入随包提供的 [MobileSAM](https://github.com/ChaoningZhang/MobileSAM) 源码和权重，见 `MobileSAM/LICENSE`。视频为 [Roboflow 公开交通视频](https://media.roboflow.com/supervision/video-examples/vehicles.mp4) 第 110–250 帧，缩放至 1280×720，25 帧/秒。片段帧号从零开始，加 110 得到原视频帧号。
 

@@ -1,5 +1,5 @@
-"""[INPUT] Roboflow 交通片段、MobileSAM、首框及八组仅用于评分的近似轮廓。
-[OUTPUT] outputs/robust 的轨迹、逐帧指标、计时、模拟遮挡和可视化。
+"""[INPUT] Roboflow 交通片段、MobileSAM、首框及八组仅用于评分的近似轮廓。也可接收外部逐帧图像和首框。
+[OUTPUT] outputs/robust 的轨迹、逐帧指标、计时、模拟遮挡和可视化。可按帧向独立评测器交付掩膜。
 [POS] 在固定关键帧之间跟踪亚像素位置与尺度，按运动一致性接受重新分割。
 [PROTOCOL]: Update this header on change, then check CLAUDE.md
 """
@@ -77,6 +77,7 @@ def locate(image,template,pos,scale,bias):
     best=-1.;answer=pos;size=scale
     for r in [.9,.95,1.,1.05,1.10,1.15]:
         z=r*scale
+        if min(w*z,h*z)<.51 or round(w*z)>patch.shape[1] or round(h*z)>patch.shape[0]:continue
         match=cv2.resize(template,None,fx=z,fy=z,interpolation=cv2.INTER_LINEAR)
         if np.any(np.array(match.shape)>patch.shape):continue
         _,score,_,uv=cv2.minMaxLoc(cv2.matchTemplate(patch,match,cv2.TM_CCOEFF_NORMED))
@@ -99,7 +100,7 @@ def forecast(rows,origin,scale):
         return origin+t*r*np.array([ux,uy]),scale*r
     return at
 
-def track(p,frames,period=20,recover=True,perspective=False):
+def track(p,frames,period=20,recover=True,perspective=False,initial=None,on_frame=None):
     history=[]; retry=False; wait=0; last_attempt=-20; good=0
     ahead=None
     rows=[];masks={};velocity=np.array([0.,0.,1.])
@@ -109,7 +110,7 @@ def track(p,frames,period=20,recover=True,perspective=False):
         gray=cv2.cvtColor(bgr,cv2.COLOR_BGR2GRAY)
         n=0;agreement=-1.;similarity=-1.
         if k==0:
-            prompt=m.INIT_BOX.copy()
+            prompt=m.INIT_BOX.copy() if initial is None else np.asarray(initial,dtype=np.float32).copy()
         else:
             delta,n=motion(prev,gray,last,box,center,velocity)
             # 当有效角点骤减时，局部遮挡物会主导 LK，保留遮挡前的运动和尺度。
@@ -140,6 +141,7 @@ def track(p,frames,period=20,recover=True,perspective=False):
             M=np.array([[scale,0,0],[0,scale,0]],np.float32)
             M[:,2]=pos-scale*anchor
             mask=cv2.warpAffine(key,M,(w,h),flags=cv2.INTER_NEAREST)
+            if not cv2.countNonZero(mask):break  # 越出画面后不再输出，后续有标注帧由评测器计零
             center,box,size=area(mask)
             prompt=m.expand_box(box,.2,w,h)
             method='motion' if n else 'predict'
@@ -160,6 +162,7 @@ def track(p,frames,period=20,recover=True,perspective=False):
                     accept=accept and .81<=ratio<=1.20 and (agreement>=.79 or similarity>.75)
             if accept:
                 key=mask=choices[pick].astype(np.uint8)
+                if not cv2.countNonZero(mask):break
                 anchor,(x0,y0,x1,y1),_=area(mask)
                 template=gray[y0:y1,x0:x1].copy();bias=anchor-[x0,y0]
                 pos=anchor.copy();scale=1.
@@ -172,7 +175,8 @@ def track(p,frames,period=20,recover=True,perspective=False):
         ms=(time.perf_counter()-begin)*1000
         rows.append(dict(clip=k,source=110+k,method=method,cx=center[0],cy=center[1],area=size,
                          inliers=n,scale=scale,agreement=agreement,similarity=similarity,ms=ms))
-        if k in a.OUTLINES:masks[k]=mask.astype(bool)
+        if on_frame is not None:on_frame(k,mask,method)
+        elif k in a.OUTLINES:masks[k]=mask.astype(bool)
     return rows,masks
 
 def run(cases,methods,repeat=1):
