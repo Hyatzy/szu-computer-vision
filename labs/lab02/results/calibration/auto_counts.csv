@@ -1,0 +1,16 @@
+scene,variant,n
+A,original,3
+A,dim,3
+A,bright,3
+A,jpeg,3
+A,blur,3
+B,original,3
+B,dim,3
+B,bright,3
+B,jpeg,3
+B,blur,3
+C,original,0
+C,dim,0
+C,bright,0
+C,jpeg,0
+C,blur,0
